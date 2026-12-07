@@ -1,0 +1,147 @@
+# Diseño Práctico de Recipientes y Tuberías a Presión (Códigos ASME)
+
+En la ingeniería real, diseñar un equipo a presión va mucho más allá de despejar el espesor de pared en una ecuación teórica. Los códigos ASME establecen reglas para garantizar que tanto los recipientes como las líneas de tubería soporten la presión interna o externa, la temperatura, el peso propio y las cargas externas sin fallar durante toda su vida útil.
+
+## De la Fórmula al Diseño Real: Recipientes a Presión (ASME VIII, Div. 1)
+El enfoque práctico (como el sistematizado en el manual de Eugene F. Megyesy) traduce las reglas del código en una secuencia clara de decisiones de taller y campo:
+
+1. **Condiciones de diseño vs. operación:** La presión de diseño ($P$) se fija por encima de la presión normal de operación (incorporando un margen de seguridad y la columna hidrostática del fluido cuando aplica) junto con la temperatura máxima o mínima esperada.
+
+2. **Selección del material y esfuerzo admisible ($S$):** Se elige el acero (por ejemplo, SA-516 Gr. 70) y se consulta su esfuerzo máximo admisible a la temperatura de diseño.
+
+3. **Eficiencia de junta soldada ($E$):** Depende del tipo de unión y del nivel de inspección radiográfica ($E = 1.00$ para radiografiado total, $E = 0.85$ para puntual, $E = 0.70$ sin radiografiar).
+
+4. **Cálculo del espesor mínimo ($t$) y margen de corrosión ($C.A.$):**
+
+- *Presión interna:* En un casco cilíndrico, el esfuerzo circunferencial es el doble del longitudinal, por lo que suele regir la junta longitudinal:
+
+
+<Formula  label="">
+$$
+t = \frac{P \cdot R}{S \cdot E - 0.6 \cdot P} + C.A.
+$$
+</Formula>
+
+(Donde $R$ es el radio interior corroído).
+
+- *Presión externa / vacío:* Ya no gobierna la fluencia del material, sino la inestabilidad por pandeo. Influyen las relaciones geométricas ($L/D_o$ y $D_o/t$) y, cuando es necesario, se añaden anillos atiesadores.
+
+5. **Verificaciones críticas adicionales:**
+
+- *Aberturas y boquillas:* Perforar el casco debilita la pared; debe comprobarse si el espesor excedente compensa el área removida o si se requiere un parche de refuerzo.
+
+- *Cargas no debidas a presión:* Peso en vacío, en operación y lleno de agua durante la prueba hidrostática, además de viento, sismo y soportes (faldones o silletas).
+
+- *Prueba hidrostática:* Verificación final en taller a una presión mínima de $1.3$ a $1.5$ veces la presión de diseño ajustada por temperatura.
+
+## Tuberías Sujetas a Presión: Familia de Códigos ASME B31
+
+A diferencia de los recipientes, las tuberías a presión se rigen por la familia ASME B31, seleccionando el código según el servicio del fluido y la instalación:
+
+<Table align="center" width="100%" columnWidths="35%, 65%">
+
+| Código | Aplicación principal |
+| --- | --- |
+| **ASME B31.3 (*Process Piping*)** | Tuberías de proceso en plantas químicas, refinerías, industria farmacéutica, aire comprimido y servicios industriales. **Es el estándar más habitual en planta.** |
+| **ASME B31.1 (*Power Piping*)** | Líneas de vapor de alta presión/temperatura y sistemas de generación de energía y calderas. |
+| **ASME B31.4 / B31.8** | Ductos de transporte a larga distancia de hidrocarburos líquidos (B31.4) o gas (B31.8), fuera de límites de planta. |
+
+</Table>
+
+
+
+### Criterios Clave en el Diseño de Tuberías (ASME B31.3)
+- **Espesor de pared y selección de cédula (Schedule):**
+El espesor mínimo requerido bajo presión interna se estima como:
+
+
+<Formula >
+$$
+t_m = \frac{P \cdot D_o}{2 \cdot (S \cdot E \cdot W + P \cdot Y)} + c
+$$
+</Formula>
+
+Donde :
+
+$D_o$: diámetro exterior del tubo.
+
+$W$: factor de reducción por resistencia de soldadura a alta temperatura.
+
+ $Y$:  coeficiente por material/temperatura (típicamente $0.4$ para aceros ferríticos por debajo de $482\,^\circ\text{C}$)
+ 
+ $c$ : la suma de tolerancias por corrosión, erosión y roscado. 
+ 
+ Con $t_m$ más la tolerancia de fabricación del tubo ($12.5\,\%$ habitual), se selecciona la cédula comercial inmediata superior (ej. Sch 40, Sch 80).
+
+- Flexibilidad y expansión térmica: Una línea caliente se dilata. Si la ruta es demasiado corta y rígida entre dos equipos fijos (bombas, intercambiadores o recipientes), la expansión genera fuerzas y momentos excesivos sobre las boquillas. Por ello se utilizan cambios de dirección (lazos o loops de expansión) y soportes bien ubicados.
+
+- Soportes, guías y anclajes: Se distingue entre soportes que cargan el peso de la tubería + fluido, guías que orientan el desplazamiento térmico y puntos fijos (anclajes) que aíslan tramos.
+
+
+
+## 3. Ejemplo Resuelto (ASME B31.3)
+
+
+<Example number={1} title="problema resuelto">
+Se desea seleccionar la cédula de una tubería de acero al carbono sin costura (ASTM A106 Gr. B) de diámetro nominal NPS 6 ($D_o = 168.3\text{ mm}$) que transportará fluido de proceso a una presión de diseño $P = 4.5\text{ MPa}$ y $150\,^\circ\text{C}$.
+
+<Solution>
+Datos del código:
+
+Esfuerzo admisible del material a $150\,^\circ\text{C}$:
+ $S = 138\text{ MPa}$
+ 
+ Factor de calidad (tubería sin costura): $E = 1.0$
+ 
+ Factor de junta soldada: $W = 1.0$
+ 
+ Coeficiente por temperatura: $Y = 0.4$
+ 
+ Tolerancia por corrosión: $c = 1.5\text{ mm}$
+ 
+ Tolerancia de fabricación del tubo: $12.5\,\%$ (factor $0.875$)
+ 
+ Paso 1: Calcular el espesor mínimo requerido ($t_m$):
+
+$$t_m = \frac{4.5 \times 168.3}{2 \times (138 \times 1.0 \times 1.0 + 4.5 \times 0.4)} + 1.5$$
+
+$$t_m = \frac{757.35}{2 \times (138 + 1.8)} + 1.5 = \frac{757.35}{279.6} + 1.5 $$
+
+$$t_m \approx 2.71 + 1.5 $$
+
+$$t_m  = 4.21\text{ mm}$$
+
+Paso 2: Considerar la tolerancia de laminación ($12.5\,\%$):
+$$t_{\text{nominal mín}} = \frac{4.21}{0.875} \approx 4.81\text{ mm}$$Paso 3: Seleccionar cédula comercial para NPS 6:
+
+Sch 40 tiene un espesor nominal de $7.11\text{ mm}$.
+
+Como $7.11\text{ mm} > 4.81\text{ mm}$, la tubería NPS 6 Sch 40 cumple satisfactoriamente.
+</Solution>
+</Example>
+
+
+<Example number={2} title="Cálculo de recipiente cilíndrico">
+Un recipiente cilíndrico de radio interior $R = 600\text{ mm}$ opera a una presión de diseño $P = 1.8\text{ MPa}$. Se fabrica en acero SA-516 Gr. 70 ($S = 138\text{ MPa}$), con radiografiado puntual ($E = 0.85$) y una tolerancia por corrosión $C.A. = 3.0\text{ mm}$. ¿Cuál es el espesor mínimo comercial de placa (en múltiplos de $2\text{ mm}$) que debe seleccionarse?
+
+<Solution>
+1. Aplicamos la fórmula de espesor mínimo en casco cilíndrico:
+
+$$t = \frac{P \cdot R}{S \cdot E - 0.6 \cdot P} + C.A.$$
+
+2. Sustituimos los valores:
+
+$$t = \frac{1.8 \times 600}{138 \times 0.85 - 0.6 \times 1.8} + 3.0 $$
+
+$$t  = \frac{1080}{117.3 - 1.08} + 3.0 $$
+
+$$t \approx 9.29 + 3.0 $$
+
+$$t = 12.29\text{ mm}$$
+
+3. Redondeando al espesor comercial inmediato superior en múltiplos de $2\text{ mm}$, se selecciona una placa de $14\text{ mm}$.
+</Solution>
+</Example>
+
+
+
