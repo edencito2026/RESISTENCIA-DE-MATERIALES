@@ -47,6 +47,7 @@ import { workspaceFetch } from '@/lib/workspace-api'
 import { workspaceButtonClass, workspaceInputClass } from '@/lib/workspace-controls'
 import { workspaceGuide } from '@/lib/workspace-guides'
 import { imageTableSnippet } from '@/lib/table-snippets'
+import { simulatorTools } from '@/lib/interactive-tools'
 import { uploadCourseImage } from '@/lib/image-upload'
 import { doc, getDoc } from 'firebase/firestore'
 import Editor from '@/components/markdown-editor'
@@ -574,7 +575,9 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
   }
 
   function insertEducationalBlock(kind: string) {
-    if (kind === 'definition') insertMarkdown('\n<Definition title="Definición">\n', '\n</Definition>\n', 'Escribe la definición.')
+    const simulator = simulatorTools.find(tool => kind === `tool-${tool.id}`)
+    if (simulator) insertMarkdown(`\n\n<Tool id="${simulator.id}" />\n\n`)
+    else if (kind === 'definition') insertMarkdown('\n<Definition title="Definición">\n', '\n</Definition>\n', 'Escribe la definición.')
     else if (kind === 'note') insertMarkdown('\n<Note title="Nota importante">\n', '\n</Note>\n', 'Escribe la observación.')
     else if (kind === 'term') insertMarkdown('<Term definition="Explicación breve del concepto.">', '</Term>', 'término')
     else if (kind === 'equation-ref') openEquationPicker()
@@ -995,6 +998,7 @@ function ToolbarSelect({ onChange }: { onChange: (value: string) => void }) {
     { value: 'tool-stress', label: 'Calculadora de esfuerzo' },
     { value: 'tool-mohr-stress', label: 'Mohr: esfuerzos' },
     { value: 'tool-mohr-strain', label: 'Mohr: deformaciones' },
+    ...simulatorTools.map(tool => ({ value: `tool-${tool.id}`, label: tool.title })),
     { value: 'tool-beam-flexion', label: 'Calculadora de flexión asimétrica' },
     { value: 'tool-axial', label: 'Calculadora de deformación' },
     { value: 'summary', label: 'Resumen' },

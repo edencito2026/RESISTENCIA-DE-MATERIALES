@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elemento deformable</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--fg:#4d3838;--muted:#765e5e;--card:#faf5f3;--line:#dfc5c3;--grid:#eadada;
+  /* Colores del círculo de Mohr del curso. */
+  --acc:#8f2525;--active:#f8eaea;--n:#b82e42;--t:#37668e;--dim:#287c50;--p:#9a6410;
+  --element:#eaf2f7;--rotated:#9e3d4e;--circle:#927275;
+  --result-bg:#faf8f7;--result-line:#e4d8d6;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#1a0f10;--fg:#ead4d2;--muted:#cbb0ae;--card:#231416;--line:#5b3538;--grid:#382022;
+    --acc:#fca5a5;--active:#432125;--n:#f4a0aa;--t:#8dbce4;--dim:#89d3a8;--p:#e6b65f;
+    --element:#182b39;--rotated:#f3a2af;--circle:#d4a5a2;
+    --result-bg:#24191a;--result-line:#4b3637;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{display:grid;gap:12px;padding:12px;max-width:1000px;margin:0 auto}
+.diagrams,.results{display:grid;gap:10px;min-width:0;align-items:start}
+.results{align-items:stretch}
+.fig{min-width:0;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.fig svg{display:block;width:100%;height:auto}
+#m{cursor:grab;touch-action:none}
+.fig .cap{margin:0;padding:4px 10px 10px;font-size:.875rem;color:var(--muted)}
+.panel{min-width:0;display:grid;gap:10px}
+.ranges{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:3.25rem minmax(0,1fr) 4.25rem;align-items:center;gap:8px;min-height:2rem}
+.row label{font-size:1rem;font-weight:600}
+.row input.num{width:100%;min-width:0;font:inherit;font-variant-numeric:tabular-nums;text-align:right;
+  padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.row input.num:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
+.row output{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9375rem}
+input[type=range]{width:100%;margin:0;accent-color:var(--acc)}
+.options{display:grid;gap:2px 10px}
+.chk{display:flex;align-items:center;gap:6px;min-height:2rem;font-size:.9375rem;cursor:pointer}
+.chk input{flex:none;width:1rem;height:1rem;margin:0;accent-color:var(--acc)}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+button{font:inherit;font-size:.875rem;min-height:2rem;padding:4px 8px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--fg)}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed="true"]{border-color:var(--acc);background:var(--active)}
+.result-group{display:grid;grid-template-rows:auto 1fr}
+.result-group h2{margin:0 0 5px;font-size:1rem;font-weight:600}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+.res div{display:grid;grid-template-rows:1fr auto;gap:2px;overflow-wrap:anywhere;
+  background:var(--result-bg);border:1px solid var(--result-line);border-radius:8px;padding:6px 9px}
+.res dt{color:var(--muted);font-size:.875rem}
+.res dd{margin:0;font-size:1.125rem;line-height:1.3;font-weight:600;font-variant-numeric:tabular-nums}
+.footer{display:grid;gap:4px 12px;align-items:baseline;border-top:1px solid var(--result-line);padding-top:8px}
+.note{font-size:.875rem;color:var(--muted);margin:0}
+details{font-size:14px}
+summary{cursor:pointer;color:var(--muted);padding-block:2px}
+.eq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.7;overflow-x:auto;white-space:pre;margin:8px 0 0}
+@media (min-width:420px){
+  .options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .presets{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:540px){
+  .ranges{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 12px}
+  .row{grid-column:span 3;grid-template-columns:1fr 4.25rem;gap:4px 8px}
+  .row:nth-child(-n+3){grid-column:span 2}
+  .row input[type=range]{grid-column:1/-1;grid-row:2}
+  .angles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .extremes .res{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .footer{grid-template-columns:minmax(0,1fr) auto}
+  .footer details[open]{grid-column:1/-1}
+}
+@media (min-width:700px){
+  .diagrams{grid-template-columns:minmax(0,620fr) minmax(0,520fr)}
+  .results{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+  .rotated-results .res{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .extremes{grid-column:1/-1}
+  .extremes .res{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .presets{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media (min-width:850px){
+  .ranges{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .ranges .row{grid-column:auto}
+  .options{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+sub{font-size:.72em}
+[hidden]{display:none!important}
+svg text{fill:var(--fg);font-family:inherit}
+svg text.h{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="panel controls">
+    <div class="ranges">
+      <div class="row"><label for="exo">ε<sub>x</sub></label><input id="ex" aria-label="εx (deslizador)" type="range" min="-600" max="600" step="10" value="500"><input class="num" id="exo" type="number" step="any" value="500"></div>
+      <div class="row"><label for="eyo">ε<sub>y</sub></label><input id="ey" aria-label="εy (deslizador)" type="range" min="-600" max="600" step="10" value="-300"><input class="num" id="eyo" type="number" step="any" value="-300"></div>
+      <div class="row"><label for="gxo">γ<sub>xy</sub></label><input id="gx" aria-label="γxy (deslizador)" type="range" min="-600" max="600" step="10" value="400"><input class="num" id="gxo" type="number" step="any" value="400"></div>
+      <div class="row"><label for="tho">θ</label><input id="th" aria-label="θ (deslizador)" type="range" min="-90" max="90" step="1" value="30"><input class="num" id="tho" type="number" min="-90" max="90" step="any" value="30"></div>
+      <div class="row"><label for="kk">Escala</label><input id="kk" type="range" min="20" max="1000" step="10" value="250"><output id="kko" for="kk">×250</output></div>
+    </div>
+
+    <div class="options">
+      <label class="chk"><input id="pure" type="checkbox"> Quitar el giro rígido (cortante puro)</label>
+      <label class="chk"><input id="dm" type="checkbox" checked> Mostrar cotas de deformación</label>
+      <label class="chk"><input id="nt" type="checkbox" checked> Mostrar ejes n-t</label>
+      <label class="chk"><input id="pr" type="checkbox"> Mostrar ejes principales 1-2</label>
+    </div>
+
+    <div class="btns angles" role="group" aria-label="Ir a un ángulo">
+      <button id="gp">Ir a θp (ε₁)</button>
+      <button id="gs">Ir a γmáx</button>
+      <button id="g0">θ = 0°</button>
+      <button id="pl" aria-pressed="false">▶ Animar θ</button>
+    </div>
+    <div class="btns presets" role="group" aria-label="Casos precargados">
+      <button data-p="500,-300,400,30">Ejemplo 1</button>
+      <button data-p="0,0,400,45">Cortante simple</button>
+      <button data-p="500,0,0,0">Solo ε<sub>x</sub></button>
+      <button data-p="400,200,0,0">Biaxial</button>
+      <button data-p="300,-300,0,45">ε<sub>x</sub> = −ε<sub>y</sub></button>
+      <button data-p="0,0,0,0">Reiniciar</button>
+    </div>
+  </div>
+
+  <div class="diagrams">
+    <figure class="fig">
+      <svg id="s" viewBox="0 0 620 520" role="img" aria-label="Elemento diferencial deformado"></svg>
+      <figcaption class="cap" id="kn"></figcaption>
+    </figure>
+    <figure class="fig">
+      <svg id="m" viewBox="0 0 520 520" role="img" aria-label="Círculo de Mohr de deformaciones con los puntos n y t"></svg>
+      <figcaption class="cap">γ/2 positivo hacia abajo. Arrastra el círculo para cambiar θ y girar n en 2θ.</figcaption>
+    </figure>
+  </div>
+
+  <div class="results">
+    <section class="result-group">
+      <h2>Elemento</h2>
+      <dl class="res">
+        <div><dt>ε<sub>xy</sub> = γ<sub>xy</sub>/2</dt><dd id="rexy"></dd></div>
+        <div><dt>Giro rígido ω (horario)</dt><dd id="rw"></dd></div>
+      </dl>
+    </section>
+    <section class="result-group rotated-results">
+      <h2>Ejes n-t (θ actual)</h2>
+      <dl class="res">
+        <div><dt>ε<sub>n</sub></dt><dd id="ren"></dd></div>
+        <div><dt>ε<sub>t</sub></dt><dd id="ret"></dd></div>
+        <div><dt>γ<sub>nt</sub></dt><dd id="rgnt"></dd></div>
+        <div><dt>ε<sub>n</sub> + ε<sub>t</sub> (= ε<sub>x</sub> + ε<sub>y</sub>)</dt><dd id="rsum"></dd></div>
+      </dl>
+    </section>
+    <section class="result-group extremes">
+      <h2>Valores extremos en el plano</h2>
+      <dl class="res">
+        <div><dt>ε<sub>1</sub></dt><dd id="r1"></dd></div>
+        <div><dt>ε<sub>2</sub></dt><dd id="r2"></dd></div>
+        <div><dt>θ<sub>p</sub> (dirección de ε₁)</dt><dd id="rtp"></dd></div>
+        <div><dt>γ<sub>máx</sub> en el plano</dt><dd id="rgm"></dd></div>
+        <div><dt>θ de γ<sub>máx</sub></dt><dd id="rts"></dd></div>
+        <div><dt>ε<sub>prom</sub></dt><dd id="ravg"></dd></div>
+      </dl>
+    </section>
+  </div>
+  <div class="footer">
+    <p class="note">Deformaciones en 10<sup>−6</sup> y giros en el plano x-y.</p>
+    <details>
+      <summary>Ecuaciones usadas</summary>
+      <div class="eq">εn  = (εx+εy)/2 + (εx−εy)/2·cos2θ + γxy/2·sin2θ
+εt  = εx + εy − εn
+γnt/2 = −(εx−εy)/2·sin2θ + γxy/2·cos2θ
+tan2θp = γxy/(εx−εy)
+ε1,2 = (εx+εy)/2 ± R,   R = √[((εx−εy)/2)² + (γxy/2)²]
+γmáx (plano) = 2R</div>
+    </details>
+  </div>
+</div>
+
+<script>
+(function(){
+  var K = 250;                 // exageración visual efectiva
+  var L = 270, PX = 210, PY = 410;
+  var $ = function(id){return document.getElementById(id)};
+  var svg = $('s'), msv = $('m'), mapM = null;
+  var rad = function(d){return d*Math.PI/180}, deg = function(r){return r*180/Math.PI};
+  var wrap = function(r){ return ((r+Math.PI/2)%Math.PI+Math.PI)%Math.PI - Math.PI/2; };   // a (−90°, 90°]
+  var cl = function(v,a,b){ return Math.min(Math.max(v,a),b); };
+
+  function fmt(v){
+    var r = Math.round(v*10)/10;
+    if (Object.is(r,-0)) r = 0;
+    return String(r).replace('-','−');
+  }
+  function f(n){ return n.toFixed(1); }
+  function lab(x,y,base,sub,color,size,anchor,tail){
+    size = size||22;
+    var dy = Math.round(size*0.28);
+    return '<text class="h" x="'+f(x)+'" y="'+f(y)+'" font-size="'+size+'" text-anchor="'+(anchor||'start')+'"'+
+      (color?' style="fill:'+color+'"':'')+'>'+base+
+      (sub?'<tspan dy="'+dy+'" font-size="'+Math.round(size*0.7)+'">'+sub+'</tspan>':'')+
+      (sub&&tail?'<tspan dy="-'+dy+'" font-size="'+size+'">'+tail+'</tspan>':'')+
+      (!sub&&tail?tail:'')+'</text>';
+  }
+  // línea de extensión de una cota
+  function ext(x1,y1,x2,y2){
+    return '<line x1="'+f(x1)+'" y1="'+f(y1)+'" x2="'+f(x2)+'" y2="'+f(y2)+
+      '" stroke="var(--dim)" stroke-width="1.2" stroke-dasharray="3 3"/>';
+  }
+  // línea de cota entre (x1,y1) y (x2,y2) sobre el eje unitario (ux,uy).
+  // Si el tramo es corto, las flechas se dibujan por fuera apuntando hacia dentro.
+  function dim(x1,y1,x2,y2,ux,uy){
+    var len = (x2-x1)*ux + (y2-y1)*uy, s = len>=0 ? 1 : -1, a = Math.abs(len);
+    var dx = s*ux, dy = s*uy, T = 26, o = '';
+    var st = ' stroke="var(--dim)" stroke-width="1.6" marker-end="url(#ad)"';
+    if (a >= 32){
+      o += '<line x1="'+f(x1)+'" y1="'+f(y1)+'" x2="'+f(x2)+'" y2="'+f(y2)+'" stroke="var(--dim)" stroke-width="1.6" marker-start="url(#ad)" marker-end="url(#ad)"/>';
+    } else {
+      o += '<line x1="'+f(x1-dx*T)+'" y1="'+f(y1-dy*T)+'" x2="'+f(x1)+'" y2="'+f(y1)+'"'+st+'/>';
+      o += '<line x1="'+f(x2+dx*T)+'" y1="'+f(y2+dy*T)+'" x2="'+f(x2)+'" y2="'+f(y2)+'"'+st+'/>';
+      if (a > 0.5) o += '<line x1="'+f(x1)+'" y1="'+f(y1)+'" x2="'+f(x2)+'" y2="'+f(y2)+'" stroke="var(--dim)" stroke-width="1.6"/>';
+    }
+    return o;
+  }
+
+  // la fuente de verdad son los campos numéricos (admiten valores fuera del rango del deslizador)
+  function num(id){ var v = parseFloat($(id).value); return isFinite(v) ? v : 0; }
+  function read(){
+    return {
+      ex:num('exo')*1e-6, ey:num('eyo')*1e-6, g:num('gxo')*1e-6,
+      th:rad(cl(num('tho'),-90,90)), pure:$('pure').checked, nt:$('nt').checked, dm:$('dm').checked, pr:$('pr').checked,
+      ku:cl(num('kk'),20,1000)
+    };
+  }
+
+  // desplazamiento con P fijo; k exagera
+  function map(s,x,y,k){
+    var u,v;
+    if (s.pure){ u = s.ex*x + s.g/2*y; v = s.ey*y + s.g/2*x; }
+    else       { u = s.ex*x + s.g*y;   v = s.ey*y; }
+    return [x + k*u, y + k*v];
+  }
+  function pt(p){ return [PX + L*p[0], PY - L*p[1]]; }
+
+  // deformaciones en ejes n-t y valores principales
+  function strain(s,th){
+    var c = Math.cos(th), sn = Math.sin(th);
+    return {
+      en:  s.ex*c*c + s.ey*sn*sn + s.g*sn*c,
+      et:  s.ex*sn*sn + s.ey*c*c - s.g*sn*c,
+      gnt: -2*(s.ex-s.ey)*sn*c + s.g*(c*c - sn*sn)
+    };
+  }
+  function princ(s){
+    var a = (s.ex+s.ey)/2, b = (s.ex-s.ey)/2, R = Math.hypot(b,s.g/2);
+    var tp = 0.5*Math.atan2(s.g, s.ex-s.ey);
+    return {a:a,b:b,R:R,e1:a+R,e2:a-R,tp:tp,ts:wrap(tp-Math.PI/4)};
+  }
+
+  function draw(s,r,p){
+    var out = '';
+    out += '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">'+
+           '<path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>'+
+           '<marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'+
+           '<path d="M0 0L10 5L0 10z" style="fill:var(--dim)"/></marker></defs>';
+
+    // ejes x, y
+    out += '<line x1="'+(PX-30)+'" y1="'+PY+'" x2="'+(PX+385)+'" y2="'+PY+'" stroke="var(--muted)" stroke-width="2" marker-end="url(#ah)"/>';
+    out += '<line x1="'+PX+'" y1="'+(PY+30)+'" x2="'+PX+'" y2="'+(PY-385)+'" stroke="var(--muted)" stroke-width="2" marker-end="url(#ah)"/>';
+    out += lab(PX+392,PY+8,'x','','var(--muted)',24);
+    out += lab(PX-8,PY-392,'y','','var(--muted)',24,'end');
+
+    // cuadrado original
+    var o = [[0,0],[1,0],[1,1],[0,1]].map(pt);
+    out += '<polygon points="'+o.map(function(q){return f(q[0])+','+f(q[1])}).join(' ')+
+           '" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="7 6"/>';
+
+    // cuadrado deformado
+    var d = [[0,0],[1,0],[1,1],[0,1]].map(function(c){ return pt(map(s,c[0],c[1],K)); });
+    out += '<polygon points="'+d.map(function(q){return f(q[0])+','+f(q[1])}).join(' ')+
+           '" fill="var(--element)" stroke="var(--t)" stroke-width="3" stroke-linejoin="round"/>';
+
+    // arco del ángulo en P
+    var e1 = map(s,1,0,K), e2 = map(s,0,1,K);
+    var a1 = Math.atan2(e1[1],e1[0]), a2 = Math.atan2(e2[1],e2[0]);
+    var rr0 = 46;
+    var A = [PX + rr0*Math.cos(a1), PY - rr0*Math.sin(a1)];
+    var B = [PX + rr0*Math.cos(a2), PY - rr0*Math.sin(a2)];
+    out += '<path d="M'+f(A[0])+' '+f(A[1])+' A'+rr0+' '+rr0+' 0 0 0 '+f(B[0])+' '+f(B[1])+
+           '" fill="none" stroke="var(--rotated)" stroke-width="2.5"/>';
+    var am = (a1+a2)/2;
+    out += lab(PX + 96*Math.cos(am) - 4, PY - 96*Math.sin(am) + 8, '90°−γ','xy','var(--rotated)',20,'middle');
+
+    // ejes principales 1-2 (no sufren cortante: siguen perpendiculares)
+    if (s.pr && p.R*1e6 > 0.5){
+      [0,Math.PI/2].forEach(function(off,i){
+        var ang = p.tp+off, c = Math.cos(ang), sn = Math.sin(ang);
+        var Oo = pt([c,sn]), Dd = pt(map(s,c,sn,K));
+        out += '<line x1="'+PX+'" y1="'+PY+'" x2="'+f(Oo[0])+'" y2="'+f(Oo[1])+'" stroke="var(--p)" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/>';
+        out += '<line x1="'+PX+'" y1="'+PY+'" x2="'+f(Dd[0])+'" y2="'+f(Dd[1])+'" stroke="var(--p)" stroke-width="3.5" stroke-linecap="round"/>';
+        var vx = Dd[0]-PX, vy = Dd[1]-PY, l = Math.hypot(vx,vy)||1;
+        out += lab(Dd[0]+vx/l*18, Dd[1]+vy/l*18+8, String(i+1), '', 'var(--p)', 22, 'middle');
+      });
+    }
+
+    // ejes n-t
+    if (s.nt){
+      var c2 = Math.cos(s.th), sn2 = Math.sin(s.th);
+      var Qo = pt([c2,sn2]), Ro = pt([-sn2,c2]);
+      var Qd = pt(map(s,c2,sn2,K)), Rd = pt(map(s,-sn2,c2,K));
+      out += '<line x1="'+PX+'" y1="'+PY+'" x2="'+f(Qo[0])+'" y2="'+f(Qo[1])+'" stroke="var(--n)" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/>';
+      out += '<line x1="'+PX+'" y1="'+PY+'" x2="'+f(Ro[0])+'" y2="'+f(Ro[1])+'" stroke="var(--t)" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/>';
+      out += '<line x1="'+PX+'" y1="'+PY+'" x2="'+f(Qd[0])+'" y2="'+f(Qd[1])+'" stroke="var(--n)" stroke-width="4" stroke-linecap="round"/>';
+      out += '<line x1="'+PX+'" y1="'+PY+'" x2="'+f(Rd[0])+'" y2="'+f(Rd[1])+'" stroke="var(--t)" stroke-width="4" stroke-linecap="round"/>';
+      out += '<circle cx="'+f(Qd[0])+'" cy="'+f(Qd[1])+'" r="5" fill="var(--n)"/>';
+      out += '<circle cx="'+f(Rd[0])+'" cy="'+f(Rd[1])+'" r="5" fill="var(--t)"/>';
+      var qAnchor = Qd[0] > 500 ? 'end' : 'start';
+      var tAnchor = Rd[0] < 120 ? 'start' : 'end';
+      var qLabel = cl(Qd[0] + (qAnchor === 'start' ? 10 : -10), 12, 608);
+      var tLabel = cl(Rd[0] + (tAnchor === 'start' ? 10 : -10), 12, 608);
+      out += lab(qLabel, Qd[1]-8, 'n','', 'var(--n)', 24, qAnchor);
+      out += lab(tLabel, Rd[1]-8, 't','', 'var(--t)', 24, tAnchor);
+      // valores sobre los ejes
+      out += lab(qLabel, Qd[1]+14, 'ε','n','var(--n)',16,qAnchor,' = '+fmt(r.en*1e6));
+      out += lab(tLabel, Rd[1]+14, 'ε','t','var(--t)',16,tAnchor,' = '+fmt(r.et*1e6));
+      // arco de θ (original)
+      if (Math.abs(s.th) > 0.02){
+        var rr = 78, th = s.th;
+        var P1 = [PX+rr, PY], P2 = [PX+rr*Math.cos(th), PY-rr*Math.sin(th)];
+        out += '<path d="M'+P1[0]+' '+P1[1]+' A'+rr+' '+rr+' 0 0 '+(th>0?0:1)+' '+f(P2[0])+' '+f(P2[1])+
+               '" fill="none" stroke="var(--n)" stroke-width="2" opacity=".8"/>';
+        out += lab(PX+rr+14, PY-(th>0?14:-30), 'θ','', 'var(--n)', 22);
+      }
+    }
+
+    // cotas de deformación (cada una en su propio lado, sin superponerse)
+    if (s.dm){
+      var cd = 'var(--dim)';
+      var o10 = pt([1,0]), d10 = pt(map(s,1,0,K));
+      var o01 = pt([0,1]), d01 = pt(map(s,0,1,K));
+
+      // εx: debajo del elemento (alargamiento de la arista inferior)
+      var yb = PY + 62;
+      out += ext(o10[0],o10[1],o10[0],yb+8) + ext(d10[0],d10[1],d10[0],yb+8);
+      out += dim(o10[0],yb,d10[0],yb,1,0);
+      out += lab((o10[0]+d10[0])/2, yb+28, 'ε','x',cd,19,'middle','·dx');
+
+      // εy: a la izquierda (alargamiento de la arista izquierda)
+      var xl = PX - 58;
+      out += ext(o01[0],o01[1],xl-8,o01[1]) + ext(d01[0],d01[1],xl-8,d01[1]);
+      out += dim(xl,o01[1],xl,d01[1],0,1);
+      out += lab(xl-12, (o01[1]+d01[1])/2+6, 'ε','y',cd,19,'end','·dy');
+
+      // γxy: arriba (desplazamiento horizontal de la arista superior)
+      var yt = Math.min(o01[1],d01[1]) - 48;
+      out += ext(o01[0],o01[1],o01[0],yt-8) + ext(d01[0],d01[1],d01[0],yt-8);
+      out += dim(o01[0],yt,d01[0],yt,1,0);
+      out += lab((o01[0]+d01[0])/2, yt-14, 'γ','xy',cd,19,'middle', s.pure ? '/2·dy' : '·dy');
+
+      // sin giro rígido el cortante se reparte: falta la mitad vertical, a la derecha
+      if (s.pure){
+        var xr = Math.max(o10[0],d10[0]) + 40;
+        out += ext(o10[0],o10[1],xr+8,o10[1]) + ext(d10[0],d10[1],xr+8,d10[1]);
+        out += dim(xr,o10[1],xr,d10[1],0,1);
+        var my = (o10[1]+d10[1])/2, tx = xr+18;
+        out += '<g transform="rotate(-90 '+f(tx)+' '+f(my)+')">'+
+               lab(tx, my, 'γ','xy',cd,19,'middle','/2·dx')+'</g>';
+      }
+    }
+
+    // punto P
+    out += '<circle cx="'+PX+'" cy="'+PY+'" r="6" style="fill:var(--fg)"/>';
+    out += lab(PX-14, PY+30, 'P','', null, 24, 'end');
+
+    svg.innerHTML = out;
+  }
+
+  // ---------- círculo de Mohr (ε, γ/2 hacia abajo), en unidades de 10^-6 ----------
+  function nice(range,target){
+    var raw = range/target, pw = Math.pow(10,Math.floor(Math.log10(raw))), n = raw/pw;
+    return (n<1.5?1:n<3.5?2:n<7.5?5:10)*pw;
+  }
+  function mt(x,y,t,color,size,anchor,w){
+    return '<text class="h" x="'+f(x)+'" y="'+f(y)+'" font-size="'+(size||13)+'" font-weight="'+(w||600)+
+      '" text-anchor="'+(anchor||'middle')+'" style="fill:'+(color||'var(--fg)')+'">'+t+'</text>';
+  }
+  function drawMohr(s,r,p){
+    var W = 520, H = 520, m = 58, u = 1e6, o = '';
+    var a = p.a*u, R0 = p.R*u, R = Math.max(R0,20);
+    var xmin = Math.min(0,a-R), xmax = Math.max(0,a+R);
+    var sc = Math.min((W-2*m)/(xmax-xmin),(H-2*m)/(2*R));
+    var mid = (xmin+xmax)/2;
+    var X = function(v){return W/2+(v-mid)*sc}, Y = function(t){return H/2+t*sc};
+    var step = nice((W-30)/sc,6);
+    var smin = mid-(W/2-16)/sc, smax = mid+(W/2-16)/sc, tm = (H/2-16)/sc;
+    var sT = [], tT = [], k;
+    for (k=Math.ceil(smin/step); k<=Math.floor(smax/step); k++) if (k) sT.push(k*step);
+    for (k=Math.ceil(-tm/step); k<=Math.floor(tm/step); k++) if (k) tT.push(k*step);
+    var tk = function(v){ return String(+v.toFixed(2)).replace('-','−'); };
+
+    o += '<defs><marker id="mh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">'+
+         '<path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>';
+    // rejilla
+    sT.forEach(function(v){ o += '<line x1="'+f(X(v))+'" y1="12" x2="'+f(X(v))+'" y2="'+(H-12)+'" stroke="var(--grid)" stroke-width="1"/>'; });
+    tT.forEach(function(v){ o += '<line x1="12" y1="'+f(Y(v))+'" x2="'+(W-12)+'" y2="'+f(Y(v))+'" stroke="var(--grid)" stroke-width="1"/>'; });
+    // ejes
+    o += '<line x1="10" y1="'+f(Y(0))+'" x2="'+(W-10)+'" y2="'+f(Y(0))+'" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#mh)"/>';
+    o += '<line x1="'+f(X(0))+'" y1="10" x2="'+f(X(0))+'" y2="'+(H-10)+'" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#mh)"/>';
+    // círculo
+    var cx = X(a), cy = Y(0), rr = R0*sc;
+    o += '<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(rr)+'" fill="none" stroke="var(--circle)" stroke-width="2.5"/>';
+    // graduación
+    sT.forEach(function(v){
+      o += '<line x1="'+f(X(v))+'" y1="'+f(Y(0)-4)+'" x2="'+f(X(v))+'" y2="'+f(Y(0)+4)+'" stroke="var(--muted)" stroke-width="1.5"/>';
+      o += mt(X(v),Y(0)+17,tk(v),'var(--muted)',11,'middle',500);
+    });
+    tT.forEach(function(v){
+      o += '<line x1="'+f(X(0)-4)+'" y1="'+f(Y(v))+'" x2="'+f(X(0)+4)+'" y2="'+f(Y(v))+'" stroke="var(--muted)" stroke-width="1.5"/>';
+      o += mt(X(0)-8,Y(v)+4,tk(v),'var(--muted)',11,'end',500);
+    });
+    o += mt(X(0)-8,Y(0)+17,'0','var(--muted)',11,'end',500);
+    o += mt(W-12,Y(0)-10,'ε (10⁻⁶)','var(--muted)',13,'end',600);
+    o += mt(X(0)+10,H-16,'γ/2 (10⁻⁶) ↓','var(--muted)',13,'start',600);
+
+    // diámetro original (x, y)
+    var ax = X(s.ex*u), ay = Y(s.g/2*u), bx = X(s.ey*u), by = Y(-s.g/2*u);
+    o += '<line x1="'+f(ax)+'" y1="'+f(ay)+'" x2="'+f(bx)+'" y2="'+f(by)+'" stroke="var(--t)" stroke-width="1.5" stroke-dasharray="5 4"/>';
+    o += '<circle cx="'+f(ax)+'" cy="'+f(ay)+'" r="4" style="fill:var(--t)"/><circle cx="'+f(bx)+'" cy="'+f(by)+'" r="4" style="fill:var(--t)"/>';
+    o += mt(ax+(ax>cx?10:-10),ay+(ay>cy?18:-10),'x','var(--t)',13,ax>cx?'start':'end',500);
+    o += mt(bx+(bx>cx?10:-10),by+(by>cy?18:-10),'y','var(--t)',13,bx>cx?'start':'end',500);
+
+    // ángulo 2θ
+    var phi = Math.atan2(s.g/2,p.b), th = s.th;
+    if (Math.abs(th) > 0.002){
+      var ra = cl(rr*0.32,16,44), a0 = phi, a1 = phi-2*th, dd = -2*th;
+      o += '<path d="M'+f(cx+ra*Math.cos(a0))+' '+f(cy+ra*Math.sin(a0))+' A'+f(ra)+' '+f(ra)+' 0 '+(Math.abs(dd)>Math.PI?1:0)+' '+(dd>0?1:0)+' '+
+           f(cx+ra*Math.cos(a1))+' '+f(cy+ra*Math.sin(a1))+'" fill="none" stroke="var(--rotated)" stroke-width="2"/>';
+      o += mt(cx+(ra+22)*Math.cos(phi-th),cy+(ra+22)*Math.sin(phi-th)+4,'2θ = '+fmt(2*deg(th))+'°','var(--rotated)',12,'middle',500);
+    }
+
+    // diámetro actual (n, t)
+    var nx = X(r.en*u), ny = Y(r.gnt/2*u), tx = X(r.et*u), ty = Y(-r.gnt/2*u);
+    o += '<line x1="'+f(nx)+'" y1="'+f(ny)+'" x2="'+f(tx)+'" y2="'+f(ty)+'" stroke="var(--rotated)" stroke-width="2"/>';
+
+    // extremos sobre los ejes y cortante máximo
+    [[p.e1*u,'ε₁'],[p.e2*u,'ε₂']].forEach(function(q){
+      var x0 = X(q[0]), y0 = Y(0);
+      o += '<path d="M'+f(x0)+' '+f(y0-6)+'L'+f(x0+6)+' '+f(y0)+'L'+f(x0)+' '+f(y0+6)+'L'+f(x0-6)+' '+f(y0)+'Z" style="fill:var(--p)"/>';
+      o += mt(cl(x0,60,W-60),y0-14,q[1]+' '+fmt(q[0]),'var(--p)',12);
+    });
+    [[R0,'+'],[-R0,'−']].forEach(function(q){
+      o += '<circle cx="'+f(cx)+'" cy="'+f(Y(q[0]))+'" r="4" style="fill:var(--dim)"/>';
+      o += mt(cl(cx,70,W-70),Y(q[0])+(q[0]>0?18:-9),q[1]+'γmáx/2 = '+fmt(R0),'var(--dim)',12);
+    });
+
+    // puntos actuales
+    o += '<circle cx="'+f(nx)+'" cy="'+f(ny)+'" r="7" style="fill:var(--n);stroke:var(--bg);stroke-width:2"/>';
+    o += '<circle cx="'+f(tx)+'" cy="'+f(ty)+'" r="7" style="fill:var(--bg);stroke:var(--t);stroke-width:3"/>';
+    o += mt(cl(nx,78,W-78),cl(ny+(ny<H/2?-14:22),16,H-8),'n ('+fmt(r.en*u)+'; '+fmt(r.gnt/2*u)+')','var(--n)',13);
+    o += mt(cl(tx,78,W-78),cl(ty+(ty<H/2?-14:22),16,H-8),'t ('+fmt(r.et*u)+'; '+fmt(-r.gnt/2*u)+')','var(--t)',13);
+
+    msv.innerHTML = o;
+    mapM = {cx:cx,cy:cy,phi:phi,W:W,H:H};
+  }
+
+  // ---------- actualización ----------
+  function update(){
+    var s = read(), u = 1e6;
+    // la escala se limita para que el dibujo no se salga del cuadro
+    var mx = Math.max(Math.abs(s.ex),Math.abs(s.ey),Math.abs(s.g));
+    K = s.ku;
+    var lim = false;
+    if (mx > 0 && K*mx > 0.3){ K = 0.3/mx; lim = true; }
+    $('kko').textContent = '×' + Math.round(K);
+    $('kn').textContent = 'Los cambios se dibujan exagerados ×' + Math.round(K) + ' para poder verlos' +
+      (lim ? ' (escala limitada para que el dibujo quepa).' : '.');
+
+    var p = princ(s), r = strain(s,s.th), Rm = p.R*u;
+    $('rexy').textContent = fmt(s.g/2*u);
+    $('rw').textContent = s.pure ? '0' : fmt(s.g/2*u);
+    $('ren').textContent = fmt(r.en*u);
+    $('ret').textContent = fmt(r.et*u);
+    $('rgnt').textContent = fmt(r.gnt*u);
+    $('rsum').textContent = fmt((r.en+r.et)*u);
+    $('r1').textContent = fmt(p.e1*u);
+    $('r2').textContent = fmt(p.e2*u);
+    $('rtp').textContent = Rm < 0.05 ? '—' : fmt(deg(p.tp)) + '°';
+    $('rts').textContent = Rm < 0.05 ? '—' : fmt(deg(p.ts)) + '°';
+    $('rgm').textContent = fmt(2*Rm);
+    $('ravg').textContent = fmt(p.a*u);
+    draw(s,r,p);
+    drawMohr(s,r,p);
+  }
+
+  function setTheta(d){
+    d = Math.round(cl(d,-90,90)*10)/10;
+    $('th').value = d; $('tho').value = d; update();
+  }
+
+  // animación de θ
+  var raf = 0, acc = 0, last = 0;
+  function stopAnim(){
+    if (!raf) return;
+    cancelAnimationFrame(raf); raf = 0;
+    $('pl').setAttribute('aria-pressed','false'); $('pl').textContent = '▶ Animar θ';
+  }
+  function tick(t){
+    var dt = Math.min((t-last)/1000,0.1); last = t;
+    acc += dt*30; if (acc > 90) acc = -90;
+    setTheta(Math.round(acc));
+    raf = requestAnimationFrame(tick);
+  }
+  $('pl').addEventListener('click', function(){
+    if (raf){ stopAnim(); return; }
+    acc = num('tho'); last = performance.now();
+    $('pl').setAttribute('aria-pressed','true'); $('pl').textContent = '⏸ Pausar';
+    raf = requestAnimationFrame(tick);
+  });
+  $('gp').addEventListener('click', function(){ stopAnim(); setTheta(deg(princ(read()).tp)); });
+  $('gs').addEventListener('click', function(){ stopAnim(); setTheta(deg(princ(read()).ts)); });
+  $('g0').addEventListener('click', function(){ stopAnim(); setTheta(0); });
+
+  // deslizador <-> campo numérico
+  [['ex','exo'],['ey','eyo'],['gx','gxo'],['th','tho']].forEach(function(p){
+    var r = $(p[0]), n = $(p[1]);
+    r.addEventListener('input', function(){ stopAnim(); n.value = r.value; update(); });
+    n.addEventListener('input', function(){
+      stopAnim();
+      if (n.value !== '' && isFinite(parseFloat(n.value))) r.value = n.value;  // el deslizador solo lo sigue
+      update();
+    });
+    n.addEventListener('change', function(){   // al salir del campo: valor vacío -> 0, θ limitado a ±90°
+      var v = parseFloat(n.value);
+      if (!isFinite(v)) v = 0;
+      if (p[0]==='th') v = Math.max(-90, Math.min(90, v));
+      n.value = v; r.value = v; update();
+    });
+  });
+  $('kk').addEventListener('input', update);
+  ['pure','nt','dm','pr'].forEach(function(id){
+    $(id).addEventListener('change', update);
+  });
+  document.querySelectorAll('button[data-p]').forEach(function(b){
+    b.addEventListener('click', function(){
+      stopAnim();
+      var v = b.getAttribute('data-p').split(',').map(Number);
+      [['ex','exo'],['ey','eyo'],['gx','gxo'],['th','tho']].forEach(function(p,i){
+        $(p[0]).value = v[i]; $(p[1]).value = v[i];
+      });
+      update();
+    });
+  });
+
+  // arrastre en el círculo de Mohr: el ángulo del puntero da 2θ
+  var dragM = false;
+  function fromMohr(e){
+    if (!mapM) return;
+    var b = msv.getBoundingClientRect();
+    var px = (e.clientX-b.left)*(mapM.W/b.width), py = (e.clientY-b.top)*(mapM.H/b.height);
+    var ang = Math.atan2(py-mapM.cy, px-mapM.cx);
+    setTheta(deg(wrap((mapM.phi-ang)/2)));
+  }
+  msv.addEventListener('pointerdown', function(e){
+    stopAnim(); dragM = true; msv.setPointerCapture(e.pointerId); msv.style.cursor = 'grabbing'; fromMohr(e);
+  });
+  msv.addEventListener('pointermove', function(e){ if (dragM) fromMohr(e); });
+  msv.addEventListener('pointerup', function(){ dragM = false; msv.style.cursor = 'grab'; });
+
+  update();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+---
+export const prerender = true;
+import Layout from '@/src/layouts/Layout.astro';
+import { SimulatorFrame } from '@/components/interactive-tools';
+import { simulatorTools } from '@/lib/interactive-tools';
+
+export function getStaticPaths() {
+  return simulatorTools.map(simulator => ({ params: { id: simulator.id }, props: { simulator } }));
+}
+
+const { simulator } = Astro.props;
+---
+
+<Layout title={`${simulator.title} | Resistencia de Materiales — UNI`}>
+  <main class="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+    <a href="/" class="text-sm font-semibold text-[#7f0303] underline underline-offset-4 dark:text-[#fca5a5]">Volver al inicio del curso</a>
+    <h1 class={simulator.id === 'transformacion-esfuerzos' ? 'sr-only' : 'mt-5 text-2xl font-bold text-[#4a1719] dark:text-[#f7dfdd]'}>{simulator.title}</h1>
+    <SimulatorFrame simulator={simulator} client:load />
+  </main>
+</Layout>

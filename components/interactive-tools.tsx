@@ -1,11 +1,10 @@
 import { MathText } from '@/components/inline-markdown'
-import { useId, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { Calculator, RotateCcw } from 'lucide-react'
 import katex from 'katex'
-import { evaluateTool, getInteractiveTool, interactiveTools, type ToolDefinition } from '@/lib/interactive-tools'
+import { evaluateTool, getInteractiveTool, interactiveTools, simulatorTools, type ToolDefinition } from '@/lib/interactive-tools'
 import { mohrTools } from '@/lib/mohr-circle'
 import { MohrCircle } from '@/components/mohr-circle'
-import { lazy, Suspense } from 'react'
 
 const BeamFlexion = lazy(() => import('./beam-flexion/beam-flexion'))
 
@@ -47,11 +46,55 @@ function CalculatorTool({ tool, title }: { tool: ToolDefinition; title?: string 
   </section>
 }
 
+export function SimulatorFrame({ simulator, title }: { simulator: typeof simulatorTools[number]; title?: string }) {
+  const frameRef = useRef<HTMLIFrameElement>(null)
+
+  useEffect(() => {
+    const frame = frameRef.current
+    if (!frame) return
+    let observer: ResizeObserver | undefined
+
+    function observeContent() {
+      observer?.disconnect()
+      const embedded = frame?.contentDocument
+      if (!frame || !embedded?.body || embedded.URL === 'about:blank') return
+      const body = embedded.body
+      const fitContent = () => {
+        const height = Math.ceil(body.getBoundingClientRect().height)
+        if (height > 0) frame.style.height = `${height}px`
+      }
+      observer = new ResizeObserver(fitContent)
+      observer.observe(body)
+      fitContent()
+    }
+
+    frame.addEventListener('load', observeContent)
+    if (frame.contentDocument?.readyState === 'complete') observeContent()
+    return () => {
+      frame.removeEventListener('load', observeContent)
+      observer?.disconnect()
+    }
+  }, [simulator.id])
+
+  return <section className="course-tool my-4 overflow-hidden rounded-xl border border-[#dfc5c3] bg-white dark:border-[#422527] dark:bg-[#1a0f10]" aria-label={title || simulator.title}>
+    {title && <p className="border-b border-[#eedfdd] px-4 py-3 font-semibold dark:border-[#382022]"><MathText>{title}</MathText></p>}
+    <iframe
+      ref={frameRef}
+      src={`/simuladores/${simulator.id}.html`}
+      title={title || simulator.title}
+      loading="lazy"
+      className="block h-[650px] w-full border-0 [color-scheme:light] dark:[color-scheme:dark]"
+    />
+  </section>
+}
+
 export function Tool({ id, title }: { id: string; title?: string }) {
+  const simulator = simulatorTools.find(tool => tool.id === id)
+  if (simulator) return <SimulatorFrame key={id} simulator={simulator} title={title} />
   if (id === 'flexion-asimetrica') return <Suspense fallback={<p role="status">Cargando calculadora…</p>}><BeamFlexion title={title} /></Suspense>
   const mohr = mohrTools.find(tool => tool.id === id)
   if (mohr) return <MohrCircle key={id} mode={mohr.mode} title={title} />
   const tool = getInteractiveTool(id)
-  if (!tool) return <aside role="note" className="my-6 rounded-lg border border-dashed border-[#d9aaaa] p-4 text-sm">Herramienta no disponible: <code>{id || '(sin identificador)'}</code>. Disponibles: {[...mohrTools.map(item => item.id), ...interactiveTools.map(item => item.id), 'flexion-asimetrica'].join(', ')}.</aside>
+  if (!tool) return <aside role="note" className="my-6 rounded-lg border border-dashed border-[#d9aaaa] p-4 text-sm">Herramienta no disponible: <code>{id || '(sin identificador)'}</code>. Disponibles: {[...mohrTools, ...interactiveTools, ...simulatorTools].map(item => item.id).concat('flexion-asimetrica').join(', ')}.</aside>
   return <CalculatorTool key={id} tool={tool} title={title} />
 }

@@ -34,7 +34,7 @@ try {
     ["'@/lib/remark-number-headings'", "'./headings.mjs'"], ["'@/lib/course-markdown'", "'./markdown.mjs'"], ["'@/components/interactive-tools'", "'./tools.mjs'"],
     [/import \{ Image,.*from '@\/components\/mdx-components'/, 'const Table = ({children}) => <div>{children}</div>; const Image = Table, ImageGrid = Table, Definition = Table, Formula = Table, Example = Table, Problem = Table, Solution = Table, Summary = Table, Term = Table, EqRef = Table, FigRef = Table;'],
   ])
-  const { getInteractiveTool, evaluateTool } = await import(pathToFileURL(path.join(temporary, 'models.mjs')).href)
+  const { getInteractiveTool, evaluateTool, simulatorTools } = await import(pathToFileURL(path.join(temporary, 'models.mjs')).href)
   const { transformMohr, parseMohrValues, expandMohrRange, elementArrows } = await import(pathToFileURL(path.join(temporary, 'mohr-model.mjs')).href)
   assert.equal(expandMohrRange(100, 50), 100)
   assert(expandMohrRange(100, 500) > 500)
@@ -122,6 +122,11 @@ try {
   assert.equal(new Set(ids).size, 6, 'Inputs in repeated tool instances must have distinct labels')
   assert(render('::tool{id="esfuerzo-normal"}').includes('Esfuerzo normal'))
   assert(render('<Tool id="unknown" />').includes('Herramienta no disponible'))
+  for (const { id, title } of simulatorTools) {
+    const simulator = render(`<Tool id="${id}" />`)
+    assert(simulator.includes(`src="/simuladores/${id}.html" title="${title}"`))
+    assert(fs.existsSync(path.join(root, 'public', 'simuladores', `${id}.html`)))
+  }
   assert(!render('```mdx\n<Tool id="esfuerzo-normal" />\n```').includes('class="course-tool'))
   const imageTextSource = '<ImageText src="/esquema.svg" alt="Ejes" position="right" width="92px" border="false">\n\nEl eje $x$ sale hacia el **lector**.\n\n</ImageText>'
   const imageText = render(imageTextSource)

@@ -43,6 +43,22 @@ import { imageTableSnippet } from '@/lib/table-snippets';
           <a href="#guia-completa" class="inline-flex items-center gap-1.5 rounded-md py-1 text-xs font-semibold text-[#7f0303] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 dark:text-[#fca5a5]">Ir a la guía completa <ArrowRight size={15} aria-hidden="true" /></a>
         </div>
         <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-06">6 de diciembre de 2026</time> · Nueva distribución de ambos simuladores</summary>
+          <p class="mt-4 text-sm leading-6">Los ajustes, gráficos y resultados ocupan franjas propias. En esfuerzos, el giro comparte la cuadrícula con las tres componentes. En deformaciones, las unidades y las ecuaciones están juntas al pie del simulador. <a href="#guia-nuevos-simuladores" class="underline">Ver las dos herramientas</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-06">6 de diciembre de 2026</time> · Distribución más compacta en el elemento deformable</summary>
+          <p class="mt-4 text-sm leading-6">Los gráficos terminan con sus leyendas y las tarjetas de resultados ocupan menos espacio. En móvil, los controles aparecen primero. <a href="#guia-nuevos-simuladores" class="underline">Abrir el elemento deformable</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-06">6 de diciembre de 2026</time> · Los nuevos simuladores usan la paleta de Mohr</summary>
+          <p class="mt-4 text-sm leading-6">Los gráficos usan los colores del círculo de Mohr de esfuerzos en los modos claro y oscuro. <a href="#guia-nuevos-simuladores" class="underline">Abrir los simuladores y consultar sus colores</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-06">6 de diciembre de 2026</time> · Dos simuladores para el capítulo de transformación de esfuerzos</summary>
+          <p class="mt-4 text-sm leading-6">El editor incorpora «Transformación de esfuerzos planos» y «Elemento deformable con cotas». Ambos usan los colores del curso y se pueden probar en la vista previa. <a href="#guia-nuevos-simuladores" class="underline">Ver cómo insertarlos y abrirlos</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
           <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-04">4 de diciembre de 2026</time> · El menú de Inicio conserva su posición al abrir capítulos</summary>
           <p class="mt-4 text-sm leading-6">Corrección del salto al abrir o cerrar un capítulo en el menú lateral de Inicio. El capítulo elegido queda a la vista en el mismo punto del menú. <a href="#guia-editor-lectura" class="underline">Ver cómo navegar</a>.</p>
         </details>
@@ -689,6 +705,10 @@ $A \ge V / \tau_{adm} \implies d \ge 20.6\text{ mm}$.
 &lt;Tool id="mohr-deformaciones" /&gt;</code></pre>
               <p class="mt-3 text-xs leading-6 text-[#6e5051] dark:text-[#c4aba9]">En deformaciones se introduce γxy ingenieril en µε y se grafica γ/2. θ representa el giro físico antihorario y el círculo usa 2θ. Usa <strong>Insertar componente → Mohr: esfuerzos / Mohr: deformaciones</strong>. También están disponibles <code>esfuerzo-normal</code> y <code>deformacion-axial</code>. Puedes añadir <code>title="Tu título"</code>.</p>
               <p class="mt-3 text-xs leading-6 text-[#6e5051] dark:text-[#c4aba9]"><strong>Flexión asimétrica.</strong> Elige <strong>Insertar componente → Calculadora de flexión asimétrica</strong> o escribe <code>&lt;Tool id="flexion-asimetrica" /&gt;</code>. Puedes cargar un problema del capítulo 8 o ingresar un momento conocido o una viga con cargas. En <strong>Gira y observa</strong>, mueve el deslizador o escribe el ángulo en grados en el campo que tiene al lado. Los diagramas se actualizan al cambiar el valor. Abre <strong>Solución paso a paso</strong> para consultar el cálculo. <strong>Restablecer</strong> devuelve los datos iniciales de la herramienta.</p>
+              <div id="guia-nuevos-simuladores" class="mt-3 scroll-mt-24 space-y-2 text-xs leading-6 text-[#6e5051] dark:text-[#c4aba9]">
+                <p><strong>Transformación de esfuerzos planos.</strong> En <strong>Insertar componente</strong>, elige el simulador por su nombre o escribe <code>&lt;Tool id="transformacion-esfuerzos" /&gt;</code>. Elige un caso arriba o ajusta las tres componentes y el giro en la misma cuadrícula. Debajo de las curvas, consulta los valores del plano girado, los esfuerzos normales y los cortantes. <a href="/herramientas/transformacion-esfuerzos" class="underline">Abrir el simulador de esfuerzos</a>.</p>
+                <p><strong>Elemento deformable con cotas.</strong> Elígelo en el mismo menú o escribe <code>&lt;Tool id="elemento-deformable" /&gt;</code>. Ajusta las deformaciones, el giro y la escala arriba. Debajo de los gráficos aparecen las tarjetas de resultados. El pie reúne las unidades y el desplegable <strong>Ecuaciones usadas</strong>. <a href="/herramientas/elemento-deformable" class="underline">Abrir el simulador de deformaciones</a>.</p>
+              </div>
             </div>
 
             <!-- Quiz -->

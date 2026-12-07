@@ -7,6 +7,12 @@ export interface ToolField {
 }
 
 export interface ToolResult { label: string; value: number; unit: string }
+
+export const simulatorTools = [
+  { id: 'transformacion-esfuerzos', title: 'Transformación de esfuerzos planos' },
+  { id: 'elemento-deformable', title: 'Elemento deformable con cotas' },
+] as const
+
 export interface ToolDefinition {
   id: string
   title: string
