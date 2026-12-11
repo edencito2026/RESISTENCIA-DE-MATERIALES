@@ -1,0 +1,295 @@
+En esta sección se explorará el metodo de superposición
+
+<Definition title="Definición">
+El método de superposición permite resolver estas vigas descomponiendo el sistema complejo en varios casos isostáticos simples, cuyas deformaciones (deflexiones y giros) se suman algebraicamente para cumplir con las condiciones físicas de los apoyos.
+</Definition>
+
+# Método de superposición
+
+## Principio de Superposición y Compatibilidad
+
+El método se fundamenta en dos conceptos clave de la resistencia de materiales (válidos siempre que el material se comporte de manera lineal-elástica y las deformaciones sean pequeñas):
+
+1. Principio de superposición: El desplazamiento, giro, fuerza cortante o momento flector total producido por un conjunto de cargas que actúan simultáneamente sobre una viga es igual a la suma algebraica de los efectos que produciría cada carga actuando por separado.
+2. Ecuaciones de compatibilidad geométrica: Como la estática no basta para hallar todas las incógnitas, se añaden ecuaciones basadas en la geometría de la deformación. Si se retira un apoyo o restricción (llamada redundante), se sabe que en la viga real la deflexión o el giro en ese punto debe ser cero (o igual a un asentamiento conocido).
+
+Cuando se libera la restricción de giro en un empotramiento para convertirlo en un apoyo articulado, la incógnita redundante es un momento flector. Al calcular ese momento y sumar su diagrama de momentos al de la viga isostática cargada, se obtiene directamente la distribución final de esfuerzos internos.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795018523/d9xpakw1ldgxqncddv4b.png" alt="Descripción de la imagen" caption="" />
+
+# Procedimiento Paso a Paso
+
+1. Determinar el grado de hiperestaticidad ($GH$): Contar el número total de reacciones desconocidas y restarle el número de ecuaciones de equilibrio disponibles ($GH = \text{Incógnitas} - \text{Ecuaciones}$).
+2. Seleccionar las redundantes y definir la viga primaria: Eliminar tantas restricciones (fuerzas o momentos de reacción) como indique el $GH$ para transformar la estructura en una viga primaria isostática estable.
+3. Descomponer en subcasos elementales: Separar la viga primaria en:
+    - Un caso sometido únicamente a las cargas externas reales.
+    - Tantos casos adicionales como redundantes existan, aplicando cada fuerza o momento redundante como una carga externa desconocida.
+4. Plantear las ecuaciones de compatibilidad: Igualar a cero la suma algebraica de las deflexiones o giros en los puntos donde se eliminaron los apoyos.
+5. Resolver las incógnitas redundantes: Sustituir las fórmulas estándar de deflexión y pendiente de cada subcaso en las ecuaciones de compatibilidad y despejar las reacciones o momentos redundantes.
+6. Calcular el resto de reacciones y diagramas: Aplicar las ecuaciones de equilibrio estático ($\sum F_y = 0$, $\sum M = 0$) para hallar las reacciones faltantes y sumar los diagramas de momento flector de cada subcaso.
+
+## Tabla de Casos Elementales Frecuentes
+
+<Table align="center" width="100%" columnWidths="40%, 30%, 30%">
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795018523/qpyt2bcvpegsoo1ithtm.png" alt="Descripción de la imagen" caption="" />
+
+</Table>
+
+# EJEMPLOS
+
+<Problem title="EJEMPLO N1" image="" imageAlt="" imageWidth="38%" imagePosition="right">
+Determine las reacciones en el soporte de rodillos B de la viga mostrada en la figura 4-a, después dibuje los diagramas de fuerza cortante y de momento. El es constante.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_450,h_260,dpr_2.0,b_transparent,f_png/v1795020287/oi75lrlurrngf0rgwkxq.png" alt="Descripción de la imagen" caption="4-a" />
+
+<Solution>
+**1. Determinar el grado de hiperestaticidad ($GH$)**
+
+Despreciando las fuerzas horizontales (ya que todas las cargas son verticales), la viga tiene 3 reacciones desconocidas (fuerza vertical $A_y$ y momento $M_A$ en el empotramiento $A$, más la fuerza vertical $B_y$ en el rodillo $B$) y 2 ecuaciones de equilibrio estático disponibles ($\sum F_y = 0$ y $\sum M = 0$):
+$$GH = 3 - 2 = 1$$
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_700,h_260,dpr_3.0,b_transparent,f_png/v1795022134/y8g2a8knqabkpr2zmeql.png" alt="Descripción de la imagen" caption="Paso 1" />
+
+**2. Seleccionar la redundante y definir la viga primaria**
+
+Elegimos la reacción vertical del soporte de rodillo $B_y$ como nuestra incógnita redundante. Al retirar el apoyo de rodillo en $B$, obtenemos una viga primaria isostática en voladizo, empotrada en $A$ y libre en $B$, de longitud $L = 10\text{ pies}$.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_650,h_260,dpr_2.0,b_transparent,f_png/nhszsxdrp61fgfhf3692.png" alt="Descripción de la imagen" caption="Paso 2" />
+
+**3. Descomponer en subcasos elementales**
+
+Descomponemos el problema en tres subcasos sobre el voladizo de longitud $L = 10\text{ pies}$ para calcular la deflexión vertical en el extremo libre $B$:
+
+- Subcaso 1 (Carga distribuida $w = 2\text{ kip/pie}$ en toda la luz):
+De la tabla de casos elementales para un voladizo con carga uniforme, la deflexión hacia abajo en $B$ es:
+    $$\Delta_{B,1} = \frac{wL^4}{8EI} = \frac{(2\text{ kip/pie})(10\text{ pies})^4}{8EI} = \frac{20\,000}{8EI} = \frac{2500}{EI} \downarrow$$
+- Subcaso 2 (Carga puntual $P = 8\text{ kip}$ a una distancia $a = 5\text{ pies}$ de $A$):
+En un voladizo con una carga puntual a distancia $a$ del empotramiento, la deflexión bajo la carga es $\delta_a = \frac{Pa^3}{3EI}$ y el giro en ese punto es $\theta_a = \frac{Pa^2}{2EI}$. Como el tramo restante de longitud $(L - a)$ permanece recto, la deflexión total hacia abajo en el extremo $B$ es:
+    $$\Delta_{B,2} = \frac{Pa^3}{3EI} + \frac{Pa^2}{2EI}(L - a) = \frac{Pa^2}{6EI}(3L - a)$$
+Sustituyendo los valores ($P = 8\text{ kip}$, $a = 5\text{ pies}$, $L = 10\text{ pies}$):
+$$\Delta_{B,2} = \frac{(8)(5)^2}{6EI}\big(3(10) - 5\big) = \frac{200}{6EI}(25) = \frac{2500}{3EI} \downarrow$$
+- Subcaso 3 (Reacción redundante $B_y$ aplicada hacia arriba en $B$):
+
+De la tabla de casos elementales para un voladizo con carga puntual en el extremo libre, la deflexión hacia arriba en $B$ es:
+$$\Delta_{B,3} = \frac{B_y L^3}{3EI} = \frac{B_y (10\text{ pies})^3}{3EI} = \frac{1000\,B_y}{3EI} \uparrow$$
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_650,h_260,dpr_3.0,b_transparent,f_png/v1795037752/kko1xt2tufxeflszqb2x.png" alt="Descripción de la imagen" caption="Paso 3" />
+
+**4. Plantear la ecuación de compatibilidad**
+
+En la viga real, el rodillo impide el desplazamiento vertical en el apoyo $B$ ($\Delta_B = 0$). Superponiendo las deflexiones de los tres subcasos:
+$$\Delta_{B,1} + \Delta_{B,2} - \Delta_{B,3} = 0$$
+$$\frac{2500}{EI} + \frac{2500}{3EI} - \frac{1000\,B_y}{3EI} = 0$$
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_500,h_260,dpr_2.0,b_transparent,f_png/v1795038518/cqmyjntvoxo66gaybv9u.png" alt="Descripción de la imagen" caption="Paso 4" />
+
+**5. Resolver la incógnita redundante ($B_y$)**
+
+Multiplicando toda la ecuación por $3EI$ para simplificar:
+$$7500 + 2500 - 1000\,B_y = 0$$
+$$10\,000 = 1000\,B_y \implies B_y = 10\text{ kip} \uparrow$$
+
+**Sumatoria de Fuerzas Verticales** ($\sum F_y = 0$):
+
+$$A_y + B_y - w \cdot L - P = 0$$
+
+$$A_y + 10 \text{ kip} - (2 \text{ kip/pie})(10 \text{ pies}) - 8 \text{ kip} = 0$$
+
+$$A_y = 18 \text{ kip} \quad (\text{hacia arriba}) \uparrow$$
+
+**Sumatoria de Momentos en A** ($\sum M_A = 0$):
+
+$$M_A - (w \cdot L) \cdot (L/2) - P \cdot a + B_y \cdot L = 0$$
+
+$$M_A - (20 \text{ kip})(5 \text{ pies}) - (8 \text{ kip})(5 \text{ pies}) + (10 \text{ kip})(10 \text{ pies}) = 0$$
+
+$$M_A - 100 - 40 + 100 = 0$$
+
+$$M_A = 40 \text{ kip}\cdot\text{pie} \text{ (antihorario)} \curvearrowleft$$
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_850,h_260,dpr_2.0,b_transparent,f_png/kb3qqpswglvethsfj1sq.png" alt="Descripción de la imagen" caption="Paso 5" />
+
+**6. Calcular el resto de reacciones y dibujar los diagramas**
+
+Cálculo de las reacciones en el empotramiento $A$:
+
+- Sumatoria de fuerzas verticales ($\sum F_y = 0$):
+$$A_y + B_y - wL - P = 0$$
+$$A_y + 10\text{ kip} - (2\text{ kip/pie})(10\text{ pies}) - 8\text{ kip} = 0 \implies A_y = 18\text{ kip} \uparrow$$
+- Sumatoria de momentos respecto a $A$ ($\sum M_A = 0$, sentido antihorario positivo):
+$$M_A - (wL)\left(\frac{L}{2}\right) - P(a) + B_y(L) = 0$$
+$$M_A - (20\text{ kip})(5\text{ pies}) - (8\text{ kip})(5\text{ pies}) + (10\text{ kip})(10\text{ pies}) = 0$$
+$$M_A - 100 - 40 + 100 = 0 \implies M_A = 40\text{ kip}\cdot\text{pie} \text{ (antihorario)}$$
+Ecuaciones y valores clave para los diagramas ($x$ medido desde $A$):
+
+- Tramo $0 \le x < 5\text{ pies}$:
+
+    - Fuerza cortante: $V(x) = 18 - 2x$
+    
+      - En $x = 0^+$: $V = +18\text{ kip}$
+      - En $x = 5^-$: $V = 18 - 2(5) = +8\text{ kip}$
+    
+    - Momento flector: $M(x) = -40 + 18x - x^2$
+
+      - En $x = 0$: $M = -40\text{ kip}\cdot\text{pie}$ (negativo por el momento de empotramiento antihorario)
+      - Punto de inflexión ($M = 0$): $-x^2 + 18x - 40 = 0 \implies x = 9 - \sqrt{41} \approx 2.60\text{ pies}$
+      - En $x = 5\text{ pies}$: $M(5) = -40 + 18(5) - 5^2 = +25\text{ kip}\cdot\text{pie}$ (momento positivo máximo)
+
+- Tramo $5 < x \le 10\text{ pies}$:
+  
+  - Fuerza cortante: $V(x) = 18 - 8 - 2x = 10 - 2x$
+
+    - En $x = 5^+$ (justo después de la carga de $8\text{ kip}$): $V = 8 - 8 = 0\text{ kip}$
+    - En $x = 10^-$ (justo antes del rodillo $B$): $V = 10 - 2(10) = -10\text{ kip}$ (cierra a $0$ con $B_y = +10\text{ kip}$)
+  
+  - Momento flector: $M(x) = -40 + 18x - x^2 - 8(x - 5) = 10x - x^2$
+
+    - En $x = 5\text{ pies}$: $M(5) = 10(5) - 5^2 = +25\text{ kip}\cdot\text{pie}$ (la pendiente $dM/dx = V(5^+) = 0$, iniciando horizontalmente)
+    - En $x = 10\text{ pies}$: $M(10) = 10(10) - 10^2 = 0\text{ kip}\cdot\text{pie}$
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_650,h_260,dpr_3.0,b_transparent,f_png/v1795039810/n1lh8evtitgjzlfxhalu.png" alt="Descripción de la imagen" caption="Paso 6" />
+
+</Solution>
+</Problem>
+
+<Problem title="EJEMPLO N2" image="" imageAlt="" imageWidth="38%" imagePosition="right">
+
+La viga de la figura 3-b está empotrada a la pared en A y conectada mediante un pasador a una varilla BC de ½ pulg de diámetro. Si E = 29(10³) ksi para los dos elementos, determine la fuerza desarrollada en la barra debido a la carga. El momento de inercia de la viga respecto a su eje neutro es I = 475 pulg⁴.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_450,h_260,dpr_2.0,b_transparent,f_png/v1795040570/v9bpwuxcjmuioecd0oht.png" alt="Descripción de la imagen" caption="3-b" />
+
+<Solution>
+**1. Determinar el grado de hiperestaticidad ($GH$)**
+
+Despreciando fuerzas horizontales, el sistema tiene 3 reacciones desconocidas ($A_y$ y $M_A$ en el empotramiento $A$, más la fuerza axial $F_{BC}$ en la varilla $BC$) y 2 ecuaciones de equilibrio estático disponibles ($\sum F_y = 0$ y $\sum M = 0$):
+$$GH = 3 - 2 = 1$$
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_850,h_260,dpr_2.0,b_transparent,f_png/v1795042150/wkjc4kdwuf42fi3599xt.png" alt="Descripción de la imagen" caption="PASO 1" />
+
+**2. Seleccionar la redundante y definir la viga primaria**
+
+Elegimos la fuerza interna de tensión en la varilla $F_{BC}$ como nuestra incógnita redundante. Al desconectar la varilla en el pasador $B$, la estructura principal se convierte en una viga primaria isostática en voladizo ($AB$) empotrada en $A$ y libre en $B$.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_850,h_260,dpr_2.0,b_transparent,f_png/v1795042423/ukgfig0ndqvzrk1bi6lj.png" alt="Descripción de la imagen" caption="PASO 2" />
+
+**3. Descomponer en subcasos elementales**
+
+Como la varilla $BC$ es deformable (se estira al soportar carga), calculamos tanto los desplazamientos del extremo $B$ de la viga como el alargamiento de la propia varilla:
+
+  - Subcaso 1 (Viga en voladizo con carga externa $P = 8\text{ kip}$ a $a = 60\text{ pulg}$ de $A$):
+
+      La deflexión hacia abajo en el extremo libre $B$ es:
+      $$\Delta_{B,1} = \frac{P a^2}{6EI}(3L_{AB} - a) = \frac{(8\text{ kip})(60\text{ pulg})^2}{6(29 \times 10^3\text{ ksi})(475\text{ pulg}^4)}\big(3(120\text{ pulg}) - 60\text{ pulg}\big)$$
+      $$\Delta_{B,1} = \frac{8\,640\,000}{82\,650\,000} = 0.10454\text{ pulg} \downarrow$$
+  
+  - Subcaso 2 (Viga en voladizo con la fuerza redundante $F_{BC}$ hacia arriba en $B$):
+
+      La deflexión hacia arriba en el extremo libre $B$ debida a la tracción de la varilla es:
+      $$\Delta_{B,2} = \frac{F_{BC} L_{AB}^3}{3EI} = \frac{F_{BC}(120\text{ pulg})^3}{3(29 \times 10^3\text{ ksi})(475\text{ pulg}^4)} = \frac{1\,728\,000}{41\,325\,000} F_{BC} = 0.04181\,F_{BC}\text{ pulg} \uparrow$$
+  - Subcaso 3 (Alargamiento elástico de la varilla $BC$ sometida a tensión $F_{BC}$):
+
+    A diferencia de un apoyo rígido (donde $\Delta_B = 0$), aquí el punto $B$ desciende una distancia igual al estiramiento axial $\delta_{BC}$ de la varilla:
+    $$\delta_{BC} = \frac{F_{BC} L_{BC}}{A_{BC} E} = \frac{F_{BC}(96\text{ pulg})}{(0.19635\text{ pulg}^2)(29 \times 10^3\text{ ksi})} = \frac{96}{5694.14} F_{BC} = 0.01686\,F_{BC}\text{ pulg} \downarrow$$
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_850,h_260,dpr_2.0,b_transparent,f_png/v1795042707/b5gjwjykbfyucehklen2.png" alt="Descripción de la imagen" caption="PASO 3" />
+
+**4. Plantear la ecuación de compatibilidad**
+
+Para que el pasador $B$ permanezca unido entre la viga y la varilla, el descenso neto de la viga en $B$ debe ser igual al alargamiento hacia abajo de la varilla $BC$:
+$$\Delta_{B,1} - \Delta_{B,2} = \delta_{BC}$$
+
+Sustituyendo las expresiones obtenidas:
+
+$$0.10454 - 0.04181\,F_{BC} = 0.01686\,F_{BC}$$
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_850,h_260,dpr_2.0,b_transparent,f_png/v1795042868/mqbkkyz7wigvjq2gpbtw.png" alt="Descripción de la imagen" caption="PASO 4" />
+
+**5. Resolver la incógnita redundante ($F_{BC}$)**
+
+Agrupando los términos con $F_{BC}$:
+$$0.10454 = (0.04181 + 0.01686) F_{BC}$$
+$$0.10454 = 0.05867\,F_{BC} \implies F_{BC} = \frac{0.10454}{0.05867} = 1.78\text{ kip} \text{ (en tensión)}$$
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_850,h_260,dpr_3.0,b_transparent,f_png/v1795042971/fkmpawu6bw4eovit6zxi.png" alt="Descripción de la imagen" caption="PASO 5" />
+
+**6. Calcular el resto de reacciones y dibujar los diagramas**
+
+Cálculo de las reacciones en el empotramiento $A$:
+
+- Sumatoria de fuerzas verticales ($\sum F_y = 0$):
+$$A_y + F_{BC} - 8\text{ kip} = 0$$
+$$A_y + 1.78\text{ kip} - 8\text{ kip} = 0 \implies A_y = 6.22\text{ kip} \uparrow$$
+
+- Sumatoria de momentos respecto a $A$ ($\sum M_A = 0$, sentido antihorario positivo):
+$$M_A - (8\text{ kip})(5\text{ pies}) + F_{BC}(10\text{ pies}) = 0$$
+$$M_A - 40 + (1.782\text{ kip})(10\text{ pies}) = 0 \implies M_A = 22.2\text{ kip}\cdot\text{pie} \text{ (antihorario)}$$
+
+Valores clave para los diagramas ($x$ medido en $\text{pies}$ desde $A$):
+
+- Tramo $0 \le x < 5\text{ pies}$:
+
+  - Fuerza cortante: $V(x) = +6.22\text{ kip}$ (constante).
+  - Momento flector: $M(x) = -22.2 + 6.22x$
+
+    - En $x = 0$: $M(0) = -22.2\text{ kip}\cdot\text{pie}$
+    - Punto de inflexión ($M = 0$): $x = \frac{22.18}{6.22} \approx 3.57\text{ pies}$
+    - En $x = 5\text{ pies}$: $M(5) = -22.18 + 6.22(5) = +8.91\text{ kip}\cdot\text{pie}$ (momento positivo máximo).
+
+- Tramo $5 < x \le 10\text{ pies}$:
+
+  - Fuerza cortante: $V(x) = 6.22 - 8 = -1.78\text{ kip}$ (constante; cierra a $0$ en $x = 10\text{ pies}$ con $F_{BC} = +1.78\text{ kip}$).
+
+  - Momento flector: $M(x) = 8.91 - 1.78(x - 5)$
+
+    - En $x = 10\text{ pies}$: $M(10) = 8.91 - 1.78(5) = 0\text{ kip}\cdot\text{pie}$.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_800,h_260,dpr_2.0,b_transparent,f_png/v1795043175/lwmglkr30yptbbwxdepc.png" alt="Descripción de la imagen" caption="PASO 6" />
+
+</Solution>
+</Problem>
+
+# EJERCICIOS PROPUESTOS
+
+<Problem title="EJERCICIO 1" image="" imageAlt="" imageWidth="38%" imagePosition="right">
+
+Una viga $AB$ de longitud $L = 6\text{ m}$ y rigidez a flexión $EI$ constante está empotrada en el extremo izquierdo $A$ y apoyada sobre un rodillo en el extremo derecho $B$. Se aplica un momento puntual externo en sentido horario $M_0 = 36\text{ kN}\cdot\text{m}$ en el punto medio de la viga ($x = 3\text{ m}$). Determine las reacciones en los apoyos $A$ y $B$, y trace los diagramas de fuerza cortante y momento flector.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795045162/xxtctmhn7alzxk9p7afw.png" alt="Descripción de la imagen" caption="" />
+
+</Problem>
+
+
+<Problem title="EJERCICIO 2" image="" imageAlt="" imageWidth="38%" imagePosition="right">
+
+Una viga continua $ABC$ de rigidez $EI$ constante tiene dos claros iguales de $4\text{ m}$ cada uno (longitud total $L = 8\text{ m}$). Está apoyada mediante una articulación en $A$ y rodillos en $B$ (en el centro, $x = 4\text{ m}$) y $C$ (en el extremo derecho, $x = 8\text{ m}$). La viga soporta una carga uniformemente distribuida $w = 12\text{ kN/m}$ a lo largo de toda su longitud. Calcule las tres reacciones verticales ($A_y$, $B_y$ y $C_y$).
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795045245/qrgb7xv3hmhz66g8asz0.png" alt="Descripción de la imagen" caption="" />
+
+</Problem>
+
+
+<Problem title="EJERCICIO 3" image="" imageAlt="" imageWidth="38%" imagePosition="right">
+
+Una viga de acero $AB$ ($E = 200\text{ GPa}$, $I = 80 \times 10^6\text{ mm}^4$) de longitud $L = 5\text{ m}$ está empotrada en $A$ y apoyada sobre un rodillo en $B$. Soporta una carga puntual hacia abajo $P = 20\text{ kN}$ en su punto medio ($x = 2.5\text{ m}$). Durante la carga, el apoyo de rodillo en $B$ sufre un asentamiento vertical hacia abajo de $\Delta_B = 10\text{ mm}$. Determine la reacción vertical en el rodillo $B$ y el momento de empotramiento en $A$.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795045349/rvtaopmuyhnn4viayyzi.png" alt="Descripción de la imagen" caption="" />
+
+</Problem>
+
+<Problem title="EJERCICIO 4" image="" imageAlt="" imageWidth="38%" imagePosition="right">
+
+Una viga en voladizo $AB$ de longitud $L = 12\text{ pies}$ ($E = 29 \times 10^3\text{ ksi}$, $I = 240\text{ pulg}^4$) está empotrada en $A$ y descansa en su extremo libre $B$ sobre un resorte elástico lineal de constante de rigidez $k = 15\text{ kip/pulg}$ (inicialmente sin deformar). Si se aplica una carga uniformemente distribuida $w = 1.5\text{ kip/pie}$ sobre toda la longitud de la viga. Determine la fuerza de compresión desarrollada en el resorte y las reacciones en el empotramiento $A$.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795045408/ivosdwblhsrbuxhn04qw.png" alt="Descripción de la imagen" caption="" />
+
+</Problem>
+
+
+<Problem title="EJERCICIO 5" image="" imageAlt="" imageWidth="38%" imagePosition="right">
+
+Una viga $AB$ de longitud $L = 9\text{ m}$ y rigidez $EI$ constante está perfectamente empotrada en ambos extremos ($A$ y $B$). Soporta una carga puntual hacia abajo $P = 27\text{ kN}$ ubicada a una distancia $a = 3\text{ m}$ del apoyo $A$ (y $b = 6\text{ m}$ del apoyo $B$).
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795045545/emhkd68bbfb6pc5qdojp.png" alt="Descripción de la imagen" caption="" />
+
+</Problem>

@@ -10,6 +10,22 @@
 
 Este archivo es un plan de trabajo, no un informe de funciones terminadas. Las ideas se decidirán una por una; incluir una propuesta aquí no significa que esté aprobada ni que vaya a implementarse automáticamente.
 
+## Navegación pública solicitada el 6 de diciembre de 2026
+
+**Decisión.** Llevar Inicio, Bienvenida, Exámenes y Acerca de a la barra superior. Dejar el panel lateral para el temario, con un botón «Capítulos» en móvil. Acercar el temario al inicio de la página, compactar los ajustes de lectura en móvil y actualizar la orientación de Bienvenida.
+
+**Ajuste solicitado.** Recuperar la tipografía y el espaciado del menú lateral, el diseño anterior de Inicio y la distribución previa de los ajustes de lectura en móvil. Mantener los cuatro accesos en una cabecera inspirada en la referencia del usuario, con la marca UNI, un fondo granate para la sección activa y un buscador redondeado.
+
+**Decisión final del usuario.** Revertir la prueba visual de la referencia y recuperar la presentación anterior de Inicio, el temario, el menú lateral y la paleta de la cabecera. Conservar Inicio, Bienvenida, Exámenes y Acerca de en la barra superior.
+
+**Estado.** Reversión local comprobada. Las pruebas de interfaz, búsqueda y guías pasaron. En Edge se revisaron la paleta recuperada y la navegación en escritorio y móvil, incluidos los cuatro accesos y el menú de capítulos. Pendiente de despliegue.
+
+## Aprobación por lote y revisión continua solicitadas el 4 de diciembre de 2026
+
+**Decisión.** Permitir que los administradores publiquen las solicitudes seleccionadas en un lote. Abrir la comparación individual dentro de Solicitudes y conservar el subtema abierto al publicar desde el editor.
+
+**Estado.** Implementación local. Se comprueba la versión cargada antes de publicar cada solicitud. Las pruebas de navegador con datos simulados comprobaron la cancelación, publicación parcial con un borrador modificado, aviso de fallo de respaldo y revisión individual sin recargar. Pendiente de despliegue.
+
 ## Publicación de la calculadora 8.9 el 4 de diciembre de 2026
 
 La versión `ac797ac` se desplegó en Vercel y la calculadora se registró como subtema 8.9 aprobado del capítulo 8. Se comprobó el acceso a la página pública, su enlace en Inicio, el origen Markdown, el SVG y la guía. La verificación interactiva de los diagramas y del desplazamiento del menú se realizó en el entorno local antes de publicar.
@@ -400,9 +416,10 @@ Los capítulos ya tienen controles de administración. Esta propuesta se refiere
 | 8.4 | Diagramas de reacciones, cortante y momento en vigas. | Apoyos, cargas, restricciones y convención de signos de una primera versión. | Alto | Por discutir |
 | 8.5 | Visualización de la curva esfuerzo–deformación. | Modelo, parámetros y fenómenos que se desean explicar. | Alto | Por discutir |
 | 8.6 | Problemas con pistas progresivas antes de mostrar la solución. | Cómo redactar las pistas y si se incluirán en temas, evaluaciones o ambos. | Medio | Por discutir |
-| 8.7 | Incorporar los simuladores de transformación de esfuerzos planos y elemento deformable con cotas. | Aprobado el 06/12/2026. Aplicar a los dos HTML entregados los colores del círculo de Mohr de esfuerzos, conservando sus cálculos y controles. | Medio | Implementados. Compilación y pruebas de herramientas y guías aprobadas. Chromium verificó el tema y los controles en anchos de escritorio y móvil. |
-| 8.9 | Aprovechar mejor el espacio del elemento deformable con cotas. | Aprobado el 06/12/2026. Ajustar el alto de las figuras a su contenido, compactar controles y resultados, y situar los controles al inicio en móvil. | Bajo | Implementado. Chromium verificó la distribución y el arrastre en cinco anchos. Compilación y pruebas de herramientas y guías aprobadas. |
-| 8.10 | Redistribuir el contenido de ambos simuladores. | Aprobado el 06/12/2026. Organizar ajustes, gráficos y resultados en filas completas, y aprovechar el ancho del pie del elemento deformable. | Bajo | Implementado. Chromium verificó la distribución, el arrastre de los círculos y el desplegable de ecuaciones en cinco anchos. Pruebas de herramientas y guías aprobadas. |
+| 8.7 | Incorporar los simuladores de transformación de esfuerzos planos y elemento deformable con cotas. | Aprobado el 06/12/2026. Aplicar a los dos HTML entregados los colores del círculo de Mohr de esfuerzos, conservando sus cálculos y controles. | Medio | Implementados. Compilación y pruebas de herramientas y guías aprobadas. Chromium verificó el tema y los controles en anchos de escritorio y móvil. Publicado en producción el 06/12/2026 (26c7560). |
+| 8.8 | Mejorar la legibilidad de Mohr y de los resultados del elemento deformable. | Aprobado el 06/12/2026. Alinear los paneles de Mohr cuando comparten fila, unificar su tipografía y dar a las tarjetas del elemento deformable un color de texto uniforme. | Bajo | Implementado y verificado en Chromium en escritorio y móvil, en tema claro y oscuro. Compilación y pruebas de herramientas y guías aprobadas. Sin publicar en producción. |
+| 8.9 | Aprovechar mejor el espacio del elemento deformable con cotas. | Aprobado el 06/12/2026. Ajustar el alto de las figuras a su contenido, compactar controles y resultados, y situar los controles al inicio en móvil. | Bajo | Implementado. Chromium verificó la distribución y el arrastre en cinco anchos. Compilación y pruebas de herramientas y guías aprobadas. Publicado en producción el 06/12/2026 (26c7560). |
+| 8.10 | Redistribuir el contenido de ambos simuladores. | Aprobado el 06/12/2026. Organizar ajustes, gráficos y resultados en filas completas, y aprovechar el ancho del pie del elemento deformable. | Bajo | Implementado. Chromium verificó la distribución, el arrastre de los círculos y el desplegable de ecuaciones en cinco anchos. Pruebas de herramientas y guías aprobadas. Publicado en producción el 06/12/2026 (26c7560). |
 
 **Comprobación:** casos de referencia, unidades, signos, datos inválidos, estados especiales y legibilidad en móvil. Acordar la revisión académica necesaria antes de publicar cada herramienta. No se presupone generación automática de problemas ni evaluación automática de cualquier respuesta.
 

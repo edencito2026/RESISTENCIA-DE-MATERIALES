@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Sidebar, type TextbookLayoutProps } from './textbook-layout'
 
-export type CourseNavigationProps = Pick<TextbookLayoutProps, 'activeSlug' | 'customChapters' | 'variant'>
+export type CourseNavigationProps = Pick<TextbookLayoutProps, 'activeSlug' | 'customChapters'>
 
-export default function CourseNavigation({ activeSlug, customChapters, variant = 'course' }: CourseNavigationProps) {
+export default function CourseNavigation({ activeSlug, customChapters }: CourseNavigationProps) {
   const [open, setOpen] = useState(false)
   const [focusMode, setFocusMode] = useState(false)
 
@@ -34,8 +34,6 @@ export default function CourseNavigation({ activeSlug, customChapters, variant =
 
   return <div className="persistent-course-navigation" hidden={focusMode}>
     <Sidebar open={open} onClose={() => setOpen(false)} activeSlug={activeSlug}
-      customChapters={customChapters}
-      examsActive={variant === 'archive' || variant === 'exam'} homeActive={variant === 'home'}
-      welcomeActive={variant === 'welcome'} aboutActive={variant === 'about'} />
+      customChapters={customChapters} />
   </div>
 }

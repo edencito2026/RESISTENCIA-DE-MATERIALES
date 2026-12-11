@@ -10,8 +10,8 @@ const firstLive = liveChapters.flatMap(chapter => chapter.sections).find(section
 const sectionCount = liveChapters.reduce((total, chapter) => total + chapter.sections.filter(section => section.slug).length, 0);
 ---
 
-<Layout courseNavigation={{ activeSlug: null, customChapters: liveChapters, variant: 'home' }} title="Resistencia de Materiales | UNI" description="Teoría, ejemplos, herramientas interactivas y exámenes de Resistencia de Materiales.">
-  <TextbookLayout activeSlug={null} variant="home" customChapters={liveChapters} client:idle>
+<Layout courseNavigation={{ activeSlug: null, customChapters: liveChapters }} title="Resistencia de Materiales | UNI" description="Teoría, ejemplos, herramientas interactivas y exámenes de Resistencia de Materiales.">
+  <TextbookLayout activeSlug={null} variant="home" customChapters={liveChapters} client:load>
     <div class="course-home">
       <section class="home-hero" aria-labelledby="home-title">
         <div class="home-hero-copy">

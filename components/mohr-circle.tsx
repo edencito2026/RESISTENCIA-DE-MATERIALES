@@ -60,31 +60,56 @@ export function MohrCircle({ mode, title }: { mode: MohrMode; title?: string }) 
             <RotatedElement angle={input.theta} state={state} mode={mode} scale={mode === 'stress' ? 100 : 1000} />
             <MohrPlot input={input} state={state} mode={mode} />
           </div>
-          <div className="overflow-x-auto border-t border-[#eedfdd] dark:border-[#382022]">
-            <div className="flex min-w-max items-center gap-4 py-2 text-[11px] whitespace-nowrap"><span className="flex items-center gap-2"><span className="h-0.5 w-4" style={{ backgroundColor: original }} />A, B · original</span><span className="flex items-center gap-2"><span className="h-0.5 w-4" style={{ backgroundColor: rotated }} />A′, B′ · rotado</span><span className="font-mono">θ = {number(input.theta)}°</span><span className="text-[#866b6b] dark:text-[#cbb0ae]">Vista centrada en C · misma escala en ambos ejes</span></div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#eedfdd] py-2 text-sm dark:border-[#382022]">
+            <span className="flex items-center gap-2"><span className="h-0.5 w-4" style={{ backgroundColor: original }} />A, B · original</span>
+            <span className="flex items-center gap-2"><span className="h-0.5 w-4" style={{ backgroundColor: rotated }} />A′, B′ · rotado</span>
+            <span className="tabular-nums">θ = {number(input.theta)}°</span>
+            <span className="mohr-secondary">Vista centrada en C · misma escala en ambos ejes</span>
           </div>
         </div>
         <div className="mohr-controls-grid">
-        <div className="mohr-panel min-w-0 rounded-lg bg-[#faf5f3] p-3 dark:bg-[#231416]">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#866b6b] dark:text-[#cbb0ae]">Datos de entrada</p>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[11px]"><span>Rango: ±{number(range)} {unit}</span><div className="flex gap-1"><button type="button" onClick={() => changeScale(false)} aria-label="Reducir rango de los deslizadores" className="study-control study-control-icon">÷2</button><button type="button" onClick={() => changeScale(true)} aria-label="Ampliar rango de los deslizadores" className="study-control study-control-icon">×2</button></div></div>
-          <div className="space-y-2">{controls.map(control => {
-            const id = `${instance}-${control.key}`
-            const angle = control.key === 'theta'
-            const bound = angle ? angleRange : range
-            return <div key={control.key}><div className="mohr-control-row"><label htmlFor={id} className="block whitespace-nowrap text-xs font-semibold">{control.label} <span className="text-[10px] font-normal">({control.unit})</span></label><input id={`${id}-slider`} aria-label={`Ajustar ${control.label} con deslizador`} type="range" min={-bound} max={bound} step="any" value={input[control.key]} onChange={event => update(control.key, event.target.value)} onPointerUp={() => expandAtEdge(control.key)} onKeyUp={() => expandAtEdge(control.key)} className="block w-full accent-[#8f2525] dark:accent-[#fca5a5]" /><input id={id} type="text" inputMode="decimal" value={values[control.key]} onChange={event => update(control.key, event.target.value)} aria-invalid={Boolean(validation.errors[control.key])} aria-describedby={validation.errors[control.key] ? `${id}-error` : undefined} className="study-input w-full font-mono tabular-nums" /></div>{validation.errors[control.key] && <p id={`${id}-error`} className="text-[10px] text-[#a51f1f] dark:text-[#fca5a5]">{validation.errors[control.key]}</p>}</div>
-          })}</div>
-          <p className="mt-2 text-[10px] text-[#866b6b] dark:text-[#cbb0ae]">El rango se amplía al soltar en un extremo. El valor escrito es libre.</p>
-        </div>
-        <div className="mohr-panel mohr-results min-w-0 rounded-lg bg-[#faf5f3] p-3 dark:bg-[#231416]">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#866b6b] dark:text-[#cbb0ae]">Propiedades del círculo</p>
-          <dl className="grid grid-cols-2 gap-x-3 gap-y-2" aria-live="polite" aria-atomic="true">{metrics.map(metric => <div key={metric.label} className="min-w-0"><dt className="text-[11px] text-[#866b6b] dark:text-[#cbb0ae]">{metric.label}</dt><dd className="font-mono text-sm font-semibold tabular-nums">{valid && metric.value !== null ? number(metric.value) : '—'} <span className="text-[10px] font-normal">{metric.unit}</span></dd></div>)}</dl>
-          {!stress && <p className="mt-2 text-[11px]">γmáx = 2R = {valid ? number(state.maxShear) : '—'} {unit}</p>}
-          {state.principalAngle === null && valid && <p className="mt-2 text-[11px]">Todas las orientaciones son principales.</p>}
-          <div className="my-3 border-t border-[#e8d5d2] dark:border-[#422527]" />
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#866b6b] dark:text-[#cbb0ae]">Plano girado · {unit} · θ = {number(input.theta)}°</p>
-          <dl className="grid grid-cols-3 gap-2">{rotatedMetrics.map(metric => <div key={metric.label}><dt className="text-[11px] text-[#866b6b] dark:text-[#cbb0ae]">{metric.label}</dt><dd className="font-mono text-xs font-semibold">{valid ? number(metric.value) : '—'}</dd></div>)}</dl>
-        </div>
+          <div className="mohr-panel">
+            <p className="mohr-panel-heading">Datos de entrada</p>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span>Rango: ±{number(range)} {unit}</span>
+              <div className="flex gap-1">
+                <button type="button" onClick={() => changeScale(false)} aria-label="Reducir rango de los deslizadores" className="study-control study-control-icon">÷2</button>
+                <button type="button" onClick={() => changeScale(true)} aria-label="Ampliar rango de los deslizadores" className="study-control study-control-icon">×2</button>
+              </div>
+            </div>
+            <div className="space-y-2">{controls.map(control => {
+              const id = `${instance}-${control.key}`
+              const bound = control.key === 'theta' ? angleRange : range
+              const error = validation.errors[control.key]
+              return <div key={control.key}>
+                <div className="mohr-control-row">
+                  <label htmlFor={id} className="font-semibold">{control.label} <span className="mohr-unit">({control.unit})</span></label>
+                  <input id={`${id}-slider`} aria-label={`Ajustar ${control.label} con deslizador`} type="range" min={-bound} max={bound} step="any" value={input[control.key]} onChange={event => update(control.key, event.target.value)} onPointerUp={() => expandAtEdge(control.key)} onKeyUp={() => expandAtEdge(control.key)} className="block w-full accent-[#8f2525] dark:accent-[#fca5a5]" />
+                  <input id={id} type="text" inputMode="decimal" value={values[control.key]} onChange={event => update(control.key, event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} className="study-input mohr-value w-full" />
+                </div>
+                {error && <p id={`${id}-error`} className="text-sm text-[#a51f1f] dark:text-[#fca5a5]">{error}</p>}
+              </div>
+            })}</div>
+            <p className="mohr-secondary mt-3">El rango se amplía al soltar en un extremo. El valor escrito es libre.</p>
+          </div>
+          <div className="mohr-panel mohr-results" aria-live="polite" aria-atomic="true">
+            <div>
+              <p className="mohr-panel-heading">Propiedades del círculo</p>
+              <dl className="mohr-metrics grid-cols-2">{metrics.map(metric => <div key={metric.label}>
+                <dt className="mohr-secondary">{metric.label}</dt>
+                <dd className="mohr-value">{valid && metric.value !== null ? number(metric.value) : '—'} <span className="mohr-unit">{metric.unit}</span></dd>
+              </div>)}</dl>
+              {!stress && <p className="mt-2">γmáx = 2R = <span className="mohr-value">{valid ? number(state.maxShear) : '—'}</span> <span className="mohr-unit">{unit}</span></p>}
+              {state.principalAngle === null && valid && <p className="mt-2">Todas las orientaciones son principales.</p>}
+            </div>
+            <div className="mt-auto border-t border-[#e8d5d2] pt-3 dark:border-[#422527]">
+              <p className="mohr-panel-heading">Plano girado <span className="mohr-unit">· {unit} · θ = {number(input.theta)}°</span></p>
+              <dl className="mohr-metrics grid-cols-3">{rotatedMetrics.map(metric => <div key={metric.label}>
+                <dt className="mohr-secondary">{metric.label}</dt>
+                <dd className="mohr-value">{valid ? number(metric.value) : '—'}</dd>
+              </div>)}</dl>
+            </div>
+          </div>
         </div>
       </div>
       <details className="border-t border-[#eedfdd] pt-4 text-xs dark:border-[#382022]"><summary className="cursor-pointer font-semibold">Ecuación y convención de signos</summary><div className="tool-equation mt-3 overflow-x-auto" dangerouslySetInnerHTML={{ __html: katex.renderToString(formula, { displayMode: true, output: 'htmlAndMathml', throwOnError: false }) }} /><p className="mt-3 leading-6">θ es el giro físico antihorario de los ejes; en el círculo se representa 2θ. El eje vertical es positivo hacia abajo. {stress ? 'Tracción positiva y compresión negativa. El cortante máximo mostrado corresponde al plano xy, no al máximo tridimensional.' : 'Se introduce γxy ingenieril, pero se grafica γxy/2. Por ello γmáx = 2R. Los resultados están en microdeformaciones (1 µε = 10⁻⁶). Se asumen pequeñas deformaciones.'}</p><p className="mt-2"><a href="https://mechanics.ju.se/SolidMechanics/MohrsCircle.html" target="_blank" rel="noopener noreferrer" className="underline">Referencia: Applied Mechanics · Jönköping University</a></p></details>

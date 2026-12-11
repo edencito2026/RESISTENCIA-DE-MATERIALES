@@ -43,7 +43,6 @@ import {
   X
 } from 'lucide-react'
 import { db } from '@/lib/firebase'
-import { workspaceFetch } from '@/lib/workspace-api'
 import { workspaceButtonClass, workspaceInputClass } from '@/lib/workspace-controls'
 import { workspaceGuide } from '@/lib/workspace-guides'
 import { imageTableSnippet } from '@/lib/table-snippets'
@@ -62,7 +61,7 @@ import { changeCourseStructure, loadCourseCatalog } from '@/lib/course-structure
 import { findSubtopicNumber, findSubtopicTitle, withSubtopicTitle } from '@/lib/course-titles'
 import { matchesPreviousChapterOneRevision } from '@/lib/chapter-one-revision'
 import { createEquationId, migrateEquationLinks } from '@/lib/migrate-equation-links'
-import { loadContentReview } from '@/lib/content-review-client'
+import { backupPublishedContent, loadContentReview } from '@/lib/content-review-client'
 import { sameReviewBaseline, REVIEW_CONFLICT_MESSAGE, type ContentReviewBaseline } from '@/lib/content-review'
 import { publishReviewedContent, saveDraftPreservingPublication } from '@/lib/content-publication'
 import {
@@ -414,38 +413,21 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
       if (candidate.title !== current.sectionTitle) throw new Error('El nombre de la sección cambió. Vuelve al editor y carga el nombre actual antes de aprobar.');
       const currentDocument = prepareEquationReferences({ ...candidate, chapterId: current.chapterId, slug: current.slug });
       await publishReviewedContent(currentDocument, current.revision, session);
+      setDocument(currentDocument);
       setSavedMarkdown(currentDocument.contentMarkdown);
-      allowedNavigation.current = true;
 
       localBackup.acknowledge({ contentMarkdown: currentDocument.contentMarkdown });
-      setReviewDocument(null);
+      if (baseline) closeReview('reading');
 
       // 2. Sincronización secundaria en segundo plano con GitHub (respaldo en el repositorio)
-      workspaceFetch('/api/publish', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chapterId: currentDocument.chapterId,
-          slug: currentDocument.slug,
-          title: currentDocument.title,
-          contentMarkdown: currentDocument.contentMarkdown
-        })
-      }).catch(err => {
+      void backupPublishedContent(currentDocument).catch(err => {
         console.warn('Respaldo en GitHub no completado:', err);
       });
       
       showToast('¡Aprobado y publicado exitosamente en la plataforma!', 'success');
-      
-      const isFromRequests = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('from') === 'requests';
-      setTimeout(() => {
-        window.location.href = isFromRequests ? '/workspace-mc361/management/requests' : '/workspace-mc361/content/chapters';
-      }, 1500);
-
-    } catch (e: any) {
-      console.error(e);
+    } finally {
       publicationInFlight.current = false;
       setIsSaving(false);
-      throw e;
     }
   }
 

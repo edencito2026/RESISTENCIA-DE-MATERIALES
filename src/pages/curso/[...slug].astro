@@ -40,7 +40,7 @@ const mappedHeadings = lesson
 
 ---
 
-<Layout courseNavigation={{ activeSlug: section.slug, customChapters: liveChapters, variant: 'course' }} title={`${section.title} | Resistencia de Materiales — UNI`} description={`Capítulo ${section.chapterNumber}: ${section.chapterTitle}`}>
+<Layout courseNavigation={{ activeSlug: section.slug, customChapters: liveChapters }} title={`${section.title} | Resistencia de Materiales — UNI`} description={`Capítulo ${section.chapterNumber}: ${section.chapterTitle}`}>
   <ContentProvider slug={slug as string} client:load>
     <TextbookLayout
       client:load

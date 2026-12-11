@@ -13,7 +13,7 @@ const goals = [
 ];
 ---
 
-<Layout courseNavigation={{ activeSlug: null, customChapters: liveChapters, variant: 'welcome' }} title="Bienvenida al curso | Resistencia de Materiales — UNI" description="Presentación y orientación para estudiar Resistencia de Materiales en la plataforma MC361.">
+<Layout courseNavigation={{ activeSlug: null, customChapters: liveChapters }} title="Bienvenida al curso | Resistencia de Materiales — UNI" description="Presentación y orientación para estudiar Resistencia de Materiales en la plataforma MC361.">
   <TextbookLayout activeSlug={null} variant="welcome" customChapters={liveChapters} client:load>
     <div class="course-welcome">
       <header class="welcome-intro">
@@ -31,7 +31,10 @@ const goals = [
         </div>
         <aside class="welcome-orientation" aria-label="Orientación inicial">
           <Compass size={22} aria-hidden="true" />
-          <div><h2>Cómo comenzar</h2><p>Si es tu primera vez en el curso, avanza por los capítulos en orden. Si buscas repasar, utiliza el menú lateral o el buscador para llegar directamente al concepto que necesitas.</p></div>
+          <div><h2>Cómo comenzar</h2>
+            <p>Si es tu primera vez, avanza por los capítulos en orden. Para repasar, elige un capítulo en el panel lateral. En móvil, ábrelo con el botón <strong>Capítulos</strong> de la barra superior.</p>
+            <p>Usa <strong>Buscar</strong> o pulsa <kbd>Ctrl</kbd> + <kbd>K</kbd> (<kbd>⌘</kbd> + <kbd>K</kbd> en Mac) para encontrar un tema. Dentro del tema, <strong>En esta página</strong> te lleva a cada apartado y las flechas del final te llevan a la sección anterior o siguiente.</p>
+          </div>
         </aside>
       </section>
 

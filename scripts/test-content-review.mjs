@@ -8,7 +8,8 @@ import * as icons from 'lucide-react'
 
 function load(file, dependencies = {}, globals = {}) {
   const exports = {}
-  const code = ts.transpileModule(fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText
+  const source = fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').replaceAll('import.meta.env?.DEV', 'false')
+  const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText
   vm.runInNewContext(code, { exports, require: name => dependencies[name], crypto: webcrypto, TextEncoder, Response, URLSearchParams, AbortController, console: { ...console, error() {} }, ...globals })
   return exports
 }
@@ -123,13 +124,13 @@ const service = load('lib/course-service.ts', {
   '@/lib/chapter-one-revision': { matchesPreviousChapterOneRevision: async (_chapter, _slug, text) => text === 'legacy published text' },
   '@/lib/project-markdown': { loadProjectMarkdown: async () => 'effective project text seen on the public page' },
 })
-assert.equal((await service.getApprovedSubtopic('01', 'normal')).contentMarkdown, record.publishedContent, 'Read the published copy, never the pending draft')
+assert.equal((await service.getApprovedSubtopic('01', 'normal', true)).contentMarkdown, record.publishedContent, 'Read the published copy, never the pending draft')
 source = { ...record, publishedContent: undefined, status: 'approved' }
-assert.equal((await service.getApprovedSubtopic('01', 'normal')).contentMarkdown, record.contentMarkdown, 'Support approvals saved before publishedContent existed')
+assert.equal((await service.getApprovedSubtopic('01', 'normal', true)).contentMarkdown, record.contentMarkdown, 'Support approvals saved before publishedContent existed')
 source = { ...record, publishedContent: 'legacy published text' }
-assert.equal((await service.getApprovedSubtopic('01', 'normal')).contentMarkdown, 'effective project text seen on the public page', 'Use the exact effective public rendering')
+assert.equal((await service.getApprovedSubtopic('01', 'normal', true)).contentMarkdown, 'effective project text seen on the public page', 'Use the exact effective public rendering')
 source = { ...record, publishedContent: undefined, status: 'draft' }
-assert.equal(await service.getApprovedSubtopic('01', 'normal'), null, 'An unpublished draft is not a published version')
+assert.equal(await service.getApprovedSubtopic('01', 'normal', true), null, 'An unpublished draft is not a published version')
 
 let catalogFailure = false
 const catalog = [{ number: '01', title: 'Esfuerzos', sections: [{ id: '1.1', title: candidate.title, slug: '01-esfuerzos/normal' }] }]
@@ -190,6 +191,13 @@ assert.equal(writes.length, 0)
 source = structuredClone(record); concurrentRetry = true
 await assert.rejects(publication.publishReviewedContent(candidate, revision, admin), /cambió/)
 assert.equal(writes.length, 0, 'A transaction retry after another edit cannot approve an obsolete review')
+source = { ...record, status: 'draft' }
+await assert.rejects(publication.publishReviewedContent(candidate, await review.contentReviewRevision(source), admin, true), /ya no está pendiente/)
+assert.equal(writes.length, 0, 'The queue cannot publish a normal draft even with its current revision')
+source = structuredClone(record)
+await publication.publishReviewedContent(candidate, revision, admin, true)
+assert.equal(writes.at(-1).data.status, 'approved')
+writes = []
 source = null
 await publication.publishReviewedContent(candidate, await review.contentReviewRevision(null), admin)
 assert.equal(writes[0].data.authorEmail, admin.email)
@@ -314,7 +322,6 @@ finish(); await settle()
 const parentSlots = [], parentEffects = []
 let parentCursor = 0, currentRemoteBaseline = baseline, parentWrites = 0, backups = 0, acknowledgements = 0, expectedPublicationText = candidate.contentMarkdown
 let uploadCalls = 0, uploadFailure = false, heldUpload = null
-let navigationSaveFailure = false
 const navigationDestinations = []
 const uploadedImage = 'https://res.cloudinary.com/example/image/upload/diagram.svg'
 const parentReact = {
@@ -338,14 +345,13 @@ const { default: ContentEditor } = load('components/content-editor.tsx', {
   '@/components/preview-observation-tools': { default: 'preview-observation-tools' },
   '@/components/review-observations': { default: 'review-observations' },
   '@/lib/firebase': { db: {} }, 'firebase/firestore': { doc: () => '01_normal', getDoc: async () => ({ exists: () => true, data: () => structuredClone(record) }) },
-  '@/lib/workspace-api': { workspaceFetch: async () => { backups++; return new Response('{}') } },
   '@/lib/workspace-controls': load('lib/workspace-controls.ts'),
   '@/lib/workspace-guides': load('lib/workspace-guides.ts'),
   '@/lib/table-snippets': load('lib/table-snippets.ts'),
   '@/lib/image-upload': { uploadCourseImage: async () => { uploadCalls++; if (heldUpload) return heldUpload; if (uploadFailure) throw new Error('La imagen no se pudo subir'); return uploadedImage } },
-  '@/lib/content-review-client': { loadContentReview: async () => { if (currentRemoteBaseline instanceof Error) throw currentRemoteBaseline; return currentRemoteBaseline } },
+  '@/lib/content-review-client': { loadContentReview: async () => { if (currentRemoteBaseline instanceof Error) throw currentRemoteBaseline; return currentRemoteBaseline }, backupPublishedContent: async () => { backups++ } },
   '@/lib/content-review': review,
-  '@/lib/content-publication': { publishReviewedContent: async document => { parentWrites++; assert.equal(document.contentMarkdown, expectedPublicationText) }, saveDraftPreservingPublication: async () => { if (navigationSaveFailure) throw new Error('Sin conexión') } },
+  '@/lib/content-publication': { publishReviewedContent: async document => { parentWrites++; assert.equal(document.contentMarkdown, expectedPublicationText) }, saveDraftPreservingPublication: async () => {} },
   '@/lib/content-schema': load('lib/content-schema.ts'),
   '@/lib/course-data': { chapters: catalog }, '@/lib/course-structure-store': { loadCourseCatalog: async () => catalog },
   '@/lib/course-titles': load('lib/course-titles.ts'),
@@ -356,7 +362,7 @@ const { default: ContentEditor } = load('components/content-editor.tsx', {
   '@/components/local-draft-notice': { LocalDraftStatus: 'local-status', LocalDraftNotice: 'local-notice' },
   '@/components/markdown-editor': { default: 'markdown-editor' }, '@/lib/markdown-editor-theme': {},
   '@/lib/editor-history': load('lib/editor-history.ts'), '@/components/preview-error-boundary': { default: 'boundary' },
-}, { structuredClone, window: { document: { body: {}, addEventListener() {}, removeEventListener() {} }, addEventListener() {}, removeEventListener() {}, location: { search: '?from=requests', assign: href => navigationDestinations.push(href) } }, setTimeout: () => 1, fetch: async () => Response.json({ offset: 2 }) })
+}, { structuredClone, window: { document: { body: {}, addEventListener() {}, removeEventListener() {} }, addEventListener() {}, removeEventListener() {}, location: { search: '?from=requests', assign: href => navigationDestinations.push(href), set href(value) { navigationDestinations.push(value) } } }, setTimeout: () => 1, fetch: async () => Response.json({ offset: 2 }) })
 function renderParent(role = 'admin') { parentCursor = 0; const result = ContentEditor({ session: { ...admin, role }, initialChapter: '01', initialSlug: 'normal' }); parentEffects.splice(0).forEach(effect => effect()); return result }
 renderParent(); await settle(); renderParent(); await settle(); tree = renderParent()
 let reviewWindow = find(tree, node => node.type === 'content-review')
@@ -415,7 +421,9 @@ assert.equal(backups, 1)
 assert.equal(acknowledgements, 1)
 tree = renderParent()
 assert.equal(find(tree, node => node.type === 'content-review'), undefined, 'Successful publication closes the review')
-// Successful publication stays busy until redirect; start a fresh collaborator session.
+assert.deepEqual(navigationDestinations, [], 'Publishing keeps the current editor open')
+assert.equal(button(tree, 'Publicar').props.disabled, false, 'The editor is usable again after publication')
+// Check a fresh collaborator session.
 parentSlots.forEach(slot => slot?.cleanup?.()); parentSlots.length = 0; parentEffects.length = 0
 renderParent('editor'); await settle(); renderParent('editor'); await settle(); tree = renderParent('editor')
 assert.equal(find(tree, node => node.type === 'content-review'), undefined, 'Editors do not receive the approval dialog')
@@ -481,19 +489,8 @@ const navigation = find(tree, node => node.type === 'editor-navigation')
 assert(navigation.props.dirty)
 assert.equal(navigation.props.disabled, false)
 navigation.props.onNavigate('/workspace-mc361/content/chapters/02/edit?slug=otro')
-tree = renderParent('editor')
-assert(find(tree, node => node.props?.['aria-modal'] === 'true'), 'Dirty documents ask how to proceed before changing sections.')
-assert.equal(navigationDestinations.length, 0)
-navigationSaveFailure = true
-await button(tree, 'Guardar y continuar').props.onClick()
-tree = renderParent('editor')
-assert.equal(navigationDestinations.length, 0, 'A failed cloud save must never leave the current document.')
-assert(find(tree, node => node.props?.['aria-modal'] === 'true'))
-assert(find(tree, node => node.props?.role === 'alert' && String(node.props.children).includes('No se pudo guardar el borrador')), 'Save failures are visible inside the navigation dialog.')
-navigationSaveFailure = false
-await button(tree, 'Guardar y continuar').props.onClick()
 assert.deepEqual(navigationDestinations, ['/workspace-mc361/content/chapters/02/edit?slug=otro'])
-assert.equal(parentWrites, writesBeforeUpload, 'Navigating can save a draft but cannot publish it.')
-console.log('PASS: unsaved navigation guard, canceled navigation after failed saves and save-before-navigation without publishing.')
+assert.equal(parentWrites, writesBeforeUpload, 'Explicit navigation does not publish the document.')
+console.log('PASS: publication keeps the editor open and explicit navigation does not publish.')
 console.log('PASS: image-link toolbar, cancellation, duplicate blocking, URL insertion at cursor, failed retry and undoable image insertion.')
 console.log('PASS: synchronized/independent readonly scrolling, retained diff highlighting, position restoration, equal pane layout, full-width review, direct publication and atomic conflict protection. All writes are isolated test doubles.')

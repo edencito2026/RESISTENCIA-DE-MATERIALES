@@ -167,7 +167,7 @@ export function RotatedElement({ angle, state, mode, scale }: { angle: number; s
   const arc = Array.from({ length: 46 }, (_, i) => { const a = rad * i / 45; return `${i ? 'L' : 'M'}${thetaArcRadius * Math.cos(a)},${thetaArcRadius * Math.sin(a)}` }).join(' ')
   const thetaLabel = { x: 32 * Math.cos(rad / 2), y: 32 * Math.sin(rad / 2) }
   return <div className="mohr-element min-w-0">
-    <p className="text-center text-xs font-semibold">Elemento girado · θ = {mohrNumber(angle)}°</p>
+    <p className="text-center text-sm font-semibold">Elemento girado · θ = {mohrNumber(angle)}°</p>
     <svg viewBox="-130 -130 260 260" className="mx-auto block w-full max-w-[320px]" role="img" aria-labelledby={`${id}-element-title ${id}-element-desc`}>
       <title id={`${id}-element-title`}>{`Elemento girado ${mohrNumber(angle)} grados`}</title>
       <desc id={`${id}-element-desc`}>Las flechas normales y cortantes cambian de dirección y longitud con las componentes del estado girado. Componente x: {mohrNumber(state.rotatedX)}, componente y: {mohrNumber(state.rotatedY)}, cortante: {mohrNumber(state.rotatedShear)}.</desc>
@@ -183,7 +183,7 @@ export function RotatedElement({ angle, state, mode, scale }: { angle: number; s
       {labels.map(label => <text key={label.text} x={label.p.x} y={label.p.y} textAnchor="middle" fontSize="13" fill={label.color}>{label.text}</text>)}
       {Math.abs(rad) > 1e-12 && <><line x1="0" y1="0" x2={thetaArcRadius + 7} y2="0" stroke="currentColor" strokeWidth="1.1" opacity="0.8" /><path d={arc} fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.85" /><text x={thetaLabel.x} y={thetaLabel.y} textAnchor="middle" dominantBaseline="middle" fill="currentColor" fontSize="12">θ</text></>}
     </svg>
-    <p className="text-center text-[10px] text-[#866b6b] dark:text-[#cbb0ae]">Escala visual: {mohrNumber(reference)} {mode === 'stress' ? 'MPa' : 'µε'}</p>
-    {mode === 'strain' && <p className="text-center text-[10px] text-[#866b6b] dark:text-[#cbb0ae]">Flechas de deformación, no de fuerza.</p>}
+    <p className="mohr-secondary text-center text-sm">Escala visual: {mohrNumber(reference)} {mode === 'stress' ? 'MPa' : 'µε'}</p>
+    {mode === 'strain' && <p className="mohr-secondary text-center text-sm">Flechas de deformación, no de fuerza.</p>}
   </div>
 }

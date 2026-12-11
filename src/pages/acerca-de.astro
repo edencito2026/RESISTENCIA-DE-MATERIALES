@@ -11,7 +11,7 @@ const resources = [
 ];
 const liveChapters = await getLiveChapters();
 ---
-<Layout courseNavigation={{ activeSlug: null, customChapters: liveChapters, variant: 'about' }} title="Acerca del proyecto | Resistencia de Materiales — UNI" description={projectInfo.description}>
+<Layout courseNavigation={{ activeSlug: null, customChapters: liveChapters }} title="Acerca del proyecto | Resistencia de Materiales — UNI" description={projectInfo.description}>
   <TextbookLayout activeSlug={null} variant="about" customChapters={liveChapters} client:load>
     <div class="about-project">
       <header class="about-intro">

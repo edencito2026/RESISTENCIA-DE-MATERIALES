@@ -502,6 +502,20 @@ declare module 'astro:content' {
   collection: "resistencia";
   data: any
 } & { render(): Render[".mdx"] };
+"11-vigas-hiperestaticas/11-3metodo-del-momento-de-area/index.mdx": {
+	id: "11-vigas-hiperestaticas/11-3metodo-del-momento-de-area/index.mdx";
+  slug: "11-vigas-hiperestaticas/11-3metodo-del-momento-de-area";
+  body: string;
+  collection: "resistencia";
+  data: any
+} & { render(): Render[".mdx"] };
+"11-vigas-hiperestaticas/metodo-de-superposicion/index.mdx": {
+	id: "11-vigas-hiperestaticas/metodo-de-superposicion/index.mdx";
+  slug: "11-vigas-hiperestaticas/metodo-de-superposicion";
+  body: string;
+  collection: "resistencia";
+  data: any
+} & { render(): Render[".mdx"] };
 "11-vigas-hiperestaticas/subtema-inicial/index.mdx": {
 	id: "11-vigas-hiperestaticas/subtema-inicial/index.mdx";
   slug: "11-vigas-hiperestaticas/subtema-inicial";

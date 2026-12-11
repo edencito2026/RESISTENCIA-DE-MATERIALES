@@ -43,7 +43,7 @@ export async function saveDraftPreservingPublication(candidate: CourseDocument, 
 }
 
 /** Compare and publish atomically; never overwrite a draft changed during review. */
-export async function publishReviewedContent(candidate: CourseDocument, expectedRevision: string, session: { email: string; role: string }) {
+export async function publishReviewedContent(candidate: CourseDocument, expectedRevision: string, session: { email: string; role: string }, pendingOnly = false) {
   if (session.role !== 'admin') throw new Error('Solo un administrador puede aprobar contenido.')
   if (!candidate.contentMarkdown.trim()) throw new Error('El contenido no puede estar vacío.')
   const reference = doc(db, 'drafts', `${candidate.chapterId}_${candidate.slug}`)
@@ -52,6 +52,7 @@ export async function publishReviewedContent(candidate: CourseDocument, expected
     const snapshot = await transaction.get(reference)
     const data = snapshot.exists() ? snapshot.data() : null
     if (await contentReviewRevision(data) !== expectedRevision) throw new Error(REVIEW_CONFLICT_MESSAGE)
+    if (pendingOnly && data?.status !== 'pending_approval') throw new Error('La solicitud ya no está pendiente de aprobación.')
     transaction.set(reference, {
       ...documentFields(candidate),
       authorEmail: data?.authorEmail || session.email,

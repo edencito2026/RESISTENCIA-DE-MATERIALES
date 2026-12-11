@@ -19,7 +19,7 @@ if (!exam) Astro.response.status = unavailable ? 503 : 404;
 const category = examTypes.find(type => type.id === exam?.type)?.label;
 ---
 
-<Layout courseNavigation={{ activeSlug: null, customChapters: liveChapters, variant: 'exam' }} title={`${exam?.title || 'Evaluación no disponible'} | Resistencia de Materiales — UNI`}>
+<Layout courseNavigation={{ activeSlug: null, customChapters: liveChapters }} title={`${exam?.title || 'Evaluación no disponible'} | Resistencia de Materiales — UNI`}>
   <TextbookLayout activeSlug={null} variant="exam" customChapters={liveChapters} client:load>
     <div class="not-prose">
       <a href="/examenes" class="inline-flex items-center gap-2 text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><ArrowLeft size={16} aria-hidden="true" />Volver a exámenes pasados</a>

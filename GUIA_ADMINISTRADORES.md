@@ -6,6 +6,10 @@ Instrucciones y novedades para las cuentas administradoras de MC361. Para escrib
 
 ## Novedades de administración
 
+### 4 de diciembre de 2026 · Aprobación por lote y publicación sin recarga
+
+Desde Solicitudes puedes seleccionar todas las pendientes o elegir algunas y publicar el lote en una sola confirmación. La comparación individual también se abre en Solicitudes. Al publicar desde el editor, permaneces en el subtema. [Aprobar solicitudes](#guia-aprobacion-lote).
+
 ### 1 de diciembre de 2026 · Paneles al volver a Lectura
 
 Al volver a Lectura reaparecen el árbol del curso y las observaciones que tenías abiertos. Si cerraste un panel desde Lectura, seguirá cerrado. [Preferencias de paneles](#guia-workspace-refinamiento).
@@ -207,16 +211,24 @@ Las conexiones y reglas deben configurarse antes de obtener datos reales. Variab
 
 ## Revisar cambios antes de publicar
 
-1. Abre una solicitud de revisión o entra al subtema y pulsa **Revisar cambios**. La comparación sustituye la vista de edición y ocupa todo su ancho, sin ventana flotante. Si hay una copia local pendiente, primero decide si recuperarla o descartarla.
+1. Pulsa **Revisar cambios** en una solicitud o en el editor del subtema. La comparación ocupa el ancho del panel actual. Si revisas desde el editor y hay una copia local pendiente, primero decide si recuperarla o descartarla.
 2. En **Cambios resaltados**, compara **Publicado · antes** con **Propuesta · después**. Rojo indica texto eliminado y verde texto añadido. **Ajustar líneas** actúa sobre ambos lados: activado, ambos adaptan las líneas a su columna; desactivado, ambos permiten desplazamiento horizontal. En dos columnas, **Sincronizar desplazamiento** está activado por defecto; desactívalo para mover cada panel por separado conservando los resaltados. Al activarlo de nuevo, se retoma la zona del último panel desplazado. En pantallas estrechas se utiliza una vista unificada, sin este control de sincronización.
 3. Usa **Comparar páginas**, la vista inicial, para comprobar cómo se presentan las fórmulas, figuras y bloques en cada versión. Si antes no había publicación, el lado anterior lo indica y toda la propuesta es nueva.
-4. Para corregir la propuesta, pulsa **Editar contenido**. Para volver a revisar el subtema con sus observaciones, pulsa **Lectura y notas**. Entrar o salir de la comparación no guarda en la plataforma ni publica; el editor conserva su historial de Deshacer.
+4. Usa el lápiz de la solicitud para entrar al editor. Desde la comparación del editor, **Editar contenido** y **Lectura y notas** permiten regresar a esas vistas. Entrar o salir de la comparación no guarda ni publica. El editor conserva su historial de Deshacer.
 5. Cuando estés conforme, pulsa **Aprobar y publicar** dentro de la revisión. Se publica el texto de la propuesta revisada, incluidos los cambios aún no guardados que tuviera el editor al abrirla.
 6. Si aparece un aviso de otra edición, pulsa **Actualizar comparación**. Cuando corresponda, utiliza **Cargar borrador actual** y vuelve a revisarlo. Esta acción reemplaza el texto abierto por el actual del servidor; el anterior se puede recuperar con **Deshacer**. Un documento eliminado debe comprobarse desde el panel.
 
 Esta función compara cada sección con su publicación actual. No es un historial de versiones anteriores ni una aprobación de todo el capítulo a la vez. Los cambios de archivos de imagen que mantienen la misma dirección no tienen comparación visual histórica.
 
 Si no necesitas comparar, el administrador puede pulsar **Publicar** directamente en el editor. Publica el texto abierto sin entrar a la revisión, conservando la comprobación de permisos y de la versión actual antes de la escritura.
+
+<a id="guia-aprobacion-lote"></a>
+
+### Aprobar varias solicitudes
+
+1. En **Solicitudes**, marca las filas que quieres aprobar o pulsa **Seleccionar todas**.
+2. Pulsa **Aprobar seleccionadas**, verifica los títulos y confirma con **Aprobar y publicar**. Los temas que se publican desaparecen de la lista sin recargar la página.
+3. Si una solicitud cambió después de cargar la lista, aparecerá un aviso. Usa **Actualizar solicitudes** y revisa la versión nueva antes de incluirla en otro lote. Cada publicación se guarda por separado. La lista informa los fallos de respaldo en GitHub después de publicar.
 
 <a id="guia-gestion-capitulos"></a>
 

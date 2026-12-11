@@ -11,9 +11,8 @@ import {
   Command,
   ChevronDown,
   ChevronRight,
-  CircleHelp,
   FileText,
-  Menu,
+  ListTree,
   Maximize2,
   Minimize2,
   Moon,
@@ -28,19 +27,20 @@ import CourseSearch from '@/components/course-search'
 import { useModalFocus } from '@/lib/use-modal-focus'
 import { defaultReadingPreferences, readSavedReadingPreferences, readingPreferenceStyle, READING_PREFERENCES_KEY, type ReadingPreferences } from '@/lib/reading-preferences'
 
-// ─── Logo ──────────────────────────────────────────────────────────────
-function LogoMark() {
-  return (
-  <img
-    src="/logo-uni.png"
-    alt="Universidad Nacional de Ingeniería"
-    className="h-10 w-auto object-contain"
-  />
-  )
-}
+const courseLinks = [
+  { href: '/', label: 'Inicio', variant: 'home', icon: Home },
+  { href: '/bienvenida', label: 'Bienvenida', variant: 'welcome', icon: BookOpen },
+  { href: '/examenes', label: 'Exámenes', variant: 'archive', icon: FileText },
+  { href: '/acerca-de', label: 'Acerca de', variant: 'about', icon: Users },
+] as const
 
-// ─── Header ────────────────────────────────────────────────────────────
-function Header({ onMenu, onSearch, menuOpen }: { onMenu: () => void; onSearch: () => void; menuOpen: boolean }) {
+function Header({ onMenu, onSearch, menuOpen, variant, focusMode }: {
+  onMenu: () => void
+  onSearch: () => void
+  menuOpen: boolean
+  variant: NonNullable<TextbookLayoutProps['variant']>
+  focusMode: boolean
+}) {
   const [dark, setDark] = useState(false)
   const [mac, setMac] = useState(false)
 
@@ -67,25 +67,28 @@ function Header({ onMenu, onSearch, menuOpen }: { onMenu: () => void; onSearch: 
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#e3caca] dark:border-[#382022] bg-[#fbf7f4]/95 dark:bg-[#1a0f10]/95 backdrop-blur supports-[backdrop-filter]:bg-[#fbf7f4]/80 dark:supports-[backdrop-filter]:bg-[#1a0f10]/80 transition-colors">
-      <div className="mx-auto flex h-[68px] max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex min-w-0 items-center gap-3">
-          <button onClick={onMenu} aria-expanded={menuOpen} aria-controls="course-navigation" className="inline-flex size-11 items-center justify-center rounded-md text-[#7f0303] dark:text-[#f87171] hover:bg-[#f2dddd] dark:hover:bg-[#2d181a] lg:hidden transition-colors" aria-label="Abrir navegación">
-            <Menu className="size-5" />
+    <header className="course-header">
+      <div className="course-header-inner">
+        <a href="/" className="course-brand" aria-label="Inicio de Resistencia de Materiales, Universidad Nacional de Ingeniería">
+          <img src="/logo-uni.png" alt="" className="course-brand-logo" />
+          <span className="course-brand-title"><small>Universidad Nacional de Ingeniería</small><strong>Resistencia de Materiales</strong></span>
+        </a>
+        {!focusMode && <nav className="course-header-nav" aria-label="Navegación principal">
+          {courseLinks.map(({ href, label, variant: linkVariant, icon: Icon }) => (
+            <a key={href} href={href} aria-current={variant === linkVariant ? 'page' : variant === 'exam' && linkVariant === 'archive' ? 'location' : undefined}>
+              <Icon size={16} aria-hidden="true" /><span>{label}</span>
+            </a>
+          ))}
+        </nav>}
+        <div className="course-header-actions">
+          {!focusMode && <button type="button" onClick={onMenu} aria-expanded={menuOpen} aria-controls="course-navigation" className="study-control study-control-quiet course-chapters-trigger">
+            <ListTree size={18} aria-hidden="true" /><span>Capítulos</span>
+          </button>}
+          <button type="button" onClick={onSearch} className="study-control course-header-search" aria-label="Buscar en el curso" aria-keyshortcuts="Control+K Meta+K" title="Buscar en el curso">
+            <Search size={17} aria-hidden="true" /><span>Buscar en el curso</span><kbd aria-hidden="true">{mac ? <Command size={12} /> : 'Ctrl'} K</kbd>
           </button>
-          <a href="/" aria-label="Inicio del curso"><LogoMark /></a>
-          <div className="hidden min-w-0 sm:block">
-            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7f0303] dark:text-[#f87171]">Universidad Nacional de Ingeniería</p>
-            <p className="truncate font-sans text-base font-semibold text-[#3a1718] dark:text-[#f5dedd]">Resistencia de Materiales</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <button onClick={onSearch} className="study-control study-search-desktop" aria-label="Buscar en el curso">
-            <Search className="size-4" /><span>Buscar en el curso</span><kbd className="ml-3 inline-flex items-center gap-1 rounded border border-[#e3caca] dark:border-[#422527] bg-[#f7f5f0] dark:bg-[#150c0d] px-1.5 py-0.5 text-[10px] text-[#967070] dark:text-[#a08282]">{mac ? <Command className="size-3" aria-label="Command" /> : 'Ctrl'} K</kbd>
-          </button>
-          <button onClick={onSearch} className="study-control study-control-quiet study-control-icon study-search-mobile" aria-label="Buscar"><Search className="size-5" /></button>
-          <button onClick={toggleDark} className="study-control study-control-quiet study-control-icon" title={dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} aria-label={dark ? 'Activar modo claro' : 'Activar modo oscuro'}>
-            {dark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
+          <button type="button" onClick={toggleDark} className="study-control study-control-quiet study-control-icon" title={dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} aria-label={dark ? 'Activar modo claro' : 'Activar modo oscuro'}>
+            {dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -99,19 +102,11 @@ export function Sidebar({
   onClose,
   activeSlug,
   customChapters,
-  examsActive,
-  homeActive,
-  welcomeActive,
-  aboutActive,
 }: {
   open: boolean
   onClose: () => void
   activeSlug: string | null
   customChapters?: Chapter[]
-  examsActive: boolean
-  homeActive: boolean
-  welcomeActive: boolean
-  aboutActive: boolean
 }) {
   const asideRef = useRef<HTMLElement>(null)
   const menuRef = useRef<HTMLElement>(null)
@@ -171,7 +166,6 @@ export function Sidebar({
       menu.scrollTop += anchor.button.getBoundingClientRect().top - anchor.top
       return
     }
-    // Resource links such as Inicio should not pull the menu away from the chapters.
     if (!activeSlug) return
     const selected = menu.querySelector<HTMLElement>('[aria-current="page"]')
     if (!selected || selected.closest('[hidden]')) return
@@ -187,25 +181,16 @@ export function Sidebar({
 
   return (
     <>
-      {open && <div data-modal-backdrop className="fixed inset-0 z-40 bg-[#3a1718]/40 lg:hidden" onClick={onClose} aria-hidden="true" />}
-      <aside ref={asideRef} id="course-navigation" role={mobile ? 'dialog' : undefined} aria-modal={mobile && open ? true : undefined} aria-label="Navegación del curso" tabIndex={-1} className={cn('course-sidebar fixed inset-y-0 left-0 z-50 flex w-[292px] max-w-[90vw] shrink-0 flex-col border-r border-[#e3caca] dark:border-[#382022] bg-[#f8efed] dark:bg-[#1a0f10] pt-[68px] transition-transform duration-200 lg:sticky lg:top-[68px] lg:z-0 lg:pt-0 lg:h-[calc(100dvh-68px)] lg:translate-x-0', open ? 'translate-x-0' : 'course-sidebar-closed -translate-x-full')}>
+      {open && <div data-modal-backdrop className="fixed inset-0 z-[45] bg-[#3a1718]/40 lg:hidden" onClick={onClose} aria-hidden="true" />}
+      <aside ref={asideRef} id="course-navigation" role={mobile ? 'dialog' : undefined} aria-modal={mobile && open ? true : undefined} aria-labelledby="course-sidebar-title" tabIndex={-1} className={cn('course-sidebar fixed inset-y-0 left-0 z-50 flex w-[292px] max-w-[90vw] shrink-0 flex-col border-r transition-transform duration-200 lg:translate-x-0', open ? 'translate-x-0' : 'course-sidebar-closed -translate-x-full')}>
         <div className="flex items-center justify-between px-5 pb-4 pt-6">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#967070] dark:text-[#ab8e8e]">Contenido del curso</p>
+            <h2 id="course-sidebar-title" className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#967070] dark:text-[#ab8e8e]">Contenido del curso</h2>
             <p className="mt-1 text-sm text-[#6b5150] dark:text-[#d3bcbb]">{courseChapters.length} capítulos · {totalSections} secciones</p>
           </div>
-          <button onClick={onClose} className="inline-flex size-11 items-center justify-center rounded-md text-[#795e5e] dark:text-[#cbb0ae] hover:bg-[#f2dddd] dark:hover:bg-[#2d181a] lg:hidden transition-colors" aria-label="Cerrar navegación"><X className="size-4" /></button>
+          <button type="button" onClick={onClose} className="course-sidebar-close inline-flex size-11 items-center justify-center rounded-md text-[#795e5e] dark:text-[#cbb0ae] hover:bg-[#f2dddd] dark:hover:bg-[#2d181a] lg:hidden transition-colors" aria-label="Cerrar capítulos"><X className="size-4" aria-hidden="true" /></button>
         </div>
         <nav ref={menuRef} className="course-sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-8" aria-label="Capítulos del curso">
-          <div className="mb-5 border-b border-[#e3caca] pb-5 dark:border-[#382022]">
-            <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[#967070] dark:text-[#ab8e8e]">Recursos de estudio</p>
-            <a href="/" onClick={onClose} aria-current={homeActive ? 'page' : undefined} className={cn('mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-semibold transition-colors', homeActive ? 'bg-[#efdcda] text-[#7f0303] dark:bg-[#381618] dark:text-[#fca5a5]' : 'text-[#604747] hover:bg-[#f3e0df] dark:text-[#dfc2c0] dark:hover:bg-[#2d191b]')}><Home className="size-4 shrink-0" aria-hidden="true" />Inicio</a>
-            <a href="/bienvenida" onClick={onClose} aria-current={welcomeActive ? 'page' : undefined} className={cn('mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-semibold transition-colors', welcomeActive ? 'bg-[#efdcda] text-[#7f0303] dark:bg-[#381618] dark:text-[#fca5a5]' : 'text-[#604747] hover:bg-[#f3e0df] dark:text-[#dfc2c0] dark:hover:bg-[#2d191b]')}><BookOpen className="size-4 shrink-0" aria-hidden="true" />Bienvenida al curso</a>
-            <a href="/examenes" onClick={onClose} aria-current={examsActive ? 'page' : undefined} className={cn('mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7f0303]', examsActive ? 'bg-[#efdcda] text-[#7f0303] dark:bg-[#381618] dark:text-[#fca5a5]' : 'text-[#604747] hover:bg-[#f3e0df] dark:text-[#dfc2c0] dark:hover:bg-[#2d191b]')}>
-              <FileText className="size-4 shrink-0" aria-hidden="true" /><span className="flex-1">Exámenes pasados</span><ChevronRight className="size-3.5 opacity-50" aria-hidden="true" />
-            </a>
-            <a href="/acerca-de" onClick={onClose} aria-current={aboutActive ? 'page' : undefined} className={cn('flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-semibold transition-colors', aboutActive ? 'bg-[#efdcda] text-[#7f0303] dark:bg-[#381618] dark:text-[#fca5a5]' : 'text-[#604747] hover:bg-[#f3e0df] dark:text-[#dfc2c0] dark:hover:bg-[#2d191b]')}><Users className="size-4 shrink-0" aria-hidden="true" />Acerca del proyecto</a>
-          </div>
           {courseChapters.map((chapter) => {
             const isExpanded = expanded === chapter.number
             return (
@@ -217,7 +202,7 @@ export function Sidebar({
                 }} className={cn('flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors', isExpanded ? 'text-[#4b1719] dark:text-[#fca5a5] font-bold' : 'text-[#604747] dark:text-[#dfc2c0] hover:bg-[#f3e0df] dark:hover:bg-[#2d191b]')}>
                   <span className="w-5 font-mono text-[10px] font-semibold text-[#a47b7b] dark:text-[#b48888]">{chapter.number}</span>
                   <span className="flex-1 text-[13px] font-semibold">{chapter.title}</span>
-                  {isExpanded ? <ChevronDown className="size-3.5 text-[#967070] dark:text-[#ab8e8e]" /> : <ChevronRight className="size-3.5 text-[#967070] dark:text-[#ab8e8e]" />}
+                  {isExpanded ? <ChevronDown className="size-3.5 text-[#967070] dark:text-[#ab8e8e]" aria-hidden="true" /> : <ChevronRight className="size-3.5 text-[#967070] dark:text-[#ab8e8e]" aria-hidden="true" />}
                 </button>
                 <div id={`chapter-${chapter.number}`} hidden={!isExpanded} className="ml-8 border-l border-[#e5c6c4] dark:border-[#3d2224] pb-1 pl-3">
                   {orderedSections(chapter).map((section, sectionIndex, sections) => {
@@ -260,9 +245,6 @@ export function Sidebar({
             )
           })}
         </nav>
-        <div className="border-t border-[#e3caca] dark:border-[#382022] p-4">
-          <details className="rounded-lg bg-[#f1dddd] px-3 py-1 text-xs dark:bg-[#2a1416]"><summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-[#6a2022] dark:text-[#fca5a5]"><CircleHelp className="size-4" aria-hidden="true" />Guía rápida</summary><div className="mb-2 mt-3 space-y-2 leading-relaxed text-[#795e5e] dark:text-[#cbb0ae]"><p>Para buscar un tema, pulsa Ctrl + K. En Mac, usa Command + K.</p><p>El índice de la página te lleva a cada apartado. Los enlaces al final del tema te llevan a la sección anterior o siguiente.</p><p>Intenta resolver los problemas antes de abrir sus soluciones.</p></div></details>
-        </div>
       </aside>
     </>
   )
@@ -448,7 +430,7 @@ export default function TextbookLayout({
   return (
     <div className={cn('textbook-shell min-h-screen bg-[#fbf7f4] dark:bg-[#140b0c] text-[#3b2022] dark:text-[#f3e6e4] transition-colors duration-200', variant === 'course' && 'reading-preferences-active', focusMode && 'reading-focus-mode')} style={variant === 'course' ? readingPreferenceStyle(readingPreferences) : undefined}>
       <a href="#main-content" className="skip-to-content">Saltar al contenido</a>
-      <Header menuOpen={sidebarOpen} onMenu={() => document.dispatchEvent(new Event('course:open-menu'))} onSearch={() => {
+      <Header variant={variant} focusMode={focusMode} menuOpen={sidebarOpen} onMenu={() => document.dispatchEvent(new Event('course:open-menu'))} onSearch={() => {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))
       }} />
       <CourseSearch courseChapters={courseChapters} />

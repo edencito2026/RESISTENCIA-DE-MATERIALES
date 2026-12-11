@@ -20,13 +20,15 @@ interface Props {
   candidate: CourseDocument
   onClose: (mode?: 'edit' | 'reading') => void
   onPublish: (candidate: CourseDocument, baseline: ContentReviewBaseline) => Promise<void>
-  onReloadDraft: (document: CourseDocument) => void
+  onReloadDraft: (document: CourseDocument, baseline: ContentReviewBaseline) => void
+  fromQueue?: boolean
+  initialBaseline?: ContentReviewBaseline
 }
 
 /** A full-width workspace view. The editable document stays mounted in the hidden editor view. */
-export default function ContentReview({ candidate, onClose, onPublish, onReloadDraft }: Props) {
-  const [baseline, setBaseline] = useState<ContentReviewBaseline | null>(null)
-  const [loading, setLoading] = useState(true)
+export default function ContentReview({ candidate, onClose, onPublish, onReloadDraft, fromQueue = false, initialBaseline }: Props) {
+  const [baseline, setBaseline] = useState<ContentReviewBaseline | null>(initialBaseline ?? null)
+  const [loading, setLoading] = useState(!initialBaseline)
   const [error, setError] = useState('')
   const [publishing, setPublishing] = useState(false)
   const [retry, setRetry] = useState(0)
@@ -47,7 +49,7 @@ export default function ContentReview({ candidate, onClose, onPublish, onReloadD
   const positions = useRef<Record<ReviewSide, ReviewScrollPosition>>({ original: { line: 1, left: 0 }, modified: { line: 1, left: 0 } })
   const lastScrolled = useRef<ReviewSide>('modified')
   const confirming = useRef(false)
-  const firstRevision = useRef<string | null>(null)
+  const firstRevision = useRef<string | null>(initialBaseline?.revision ?? null)
   const id = useId()
   const diffSettings = useRef({ wide, wrap })
   diffSettings.current = { wide, wrap }
@@ -75,6 +77,7 @@ export default function ContentReview({ candidate, onClose, onPublish, onReloadD
   }, [])
 
   useEffect(() => {
+    if (initialBaseline && retry === 0) return
     const controller = new AbortController()
     setLoading(true); setBaseline(null); setLineChanges(null); setError(''); setNeedsRefresh(false)
     loadContentReview(candidate.chapterId, candidate.slug, controller.signal)
@@ -107,6 +110,7 @@ export default function ContentReview({ candidate, onClose, onPublish, onReloadD
   const changed = baseline ? reviewHasChanges(baseline.published, candidate) : false
   const kind = !baseline ? '' : !baseline.published ? 'Contenido nuevo' : changed ? 'Cambios en una sección publicada' : 'Sin diferencias de contenido'
   const independent = wide && !syncScroll
+  const exitLabel = fromQueue ? 'Volver a Solicitudes' : 'Salir de comparación'
 
   function changeScrollMode(synchronized: boolean) {
     const editor = diffEditor.current
@@ -152,7 +156,7 @@ export default function ContentReview({ candidate, onClose, onPublish, onReloadD
 
   return <section ref={region} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} tabIndex={-1} className="content-review flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#fbf7f4] text-[#3b2022]">
       <header className="content-review-header review-command-bar">
-        <div className="content-review-heading"><button type="button" disabled={publishing} onClick={() => onClose('reading')} className={`${workspaceButtonClass('quiet')} review-exit`} title="Salir de comparación"><ArrowLeft className="size-4" aria-hidden="true" /><span>Salir de comparación</span></button><div className="review-document-label"><h1 id={`${id}-title`}>{candidate.title}</h1><p id={`${id}-description`} className="sr-only">Comparación de cambios · Capítulo {candidate.chapterId} · {loading ? 'Consultando publicación' : kind}</p></div></div>
+        <div className="content-review-heading"><button type="button" disabled={publishing} onClick={() => onClose('reading')} className={`${workspaceButtonClass('quiet')} ${fromQueue ? '' : 'review-exit'}`} title={exitLabel}><ArrowLeft className="size-4" aria-hidden="true" /><span>{exitLabel}</span></button><div className="review-document-label"><h1 id={`${id}-title`}>{candidate.title}</h1><p id={`${id}-description`} className="sr-only">Comparación de cambios · Capítulo {candidate.chapterId} · {loading ? 'Consultando publicación' : kind}</p></div></div>
         <div role="group" aria-label="Forma de comparar" className="review-compare-modes">
           <button type="button" disabled={publishing} title="Cambios resaltados" aria-pressed={view === 'changes'} onClick={() => setView('changes')}><FileDiff size={16} aria-hidden="true" /><span>Cambios resaltados</span></button>
           <button type="button" disabled={publishing} title="Comparar páginas" aria-pressed={view === 'page'} onClick={() => setView('page')}><Columns2 size={16} aria-hidden="true" /><span>Comparar páginas</span></button>
@@ -162,11 +166,11 @@ export default function ContentReview({ candidate, onClose, onPublish, onReloadD
           {view === 'changes' && <WorkspaceSwitch label="Ajustar líneas" checked={wrap} disabled={publishing} onCheckedChange={setWrap} />}
           {wide && <WorkspaceSwitch label="Sincronizar desplazamiento" checked={syncScroll} disabled={publishing} onCheckedChange={changeScrollMode} />}
           <button type="button" disabled={loading || publishing} onClick={() => setRetry(value => value + 1)}><RefreshCw size={15} aria-hidden="true" />Actualizar comparación</button>
-        </WorkspaceSecondaryActions><button type="button" disabled={publishing} onClick={() => onClose('edit')} className={`${workspaceButtonClass()} review-edit-return`} title="Editar contenido"><Pencil className="size-4" aria-hidden="true" /><span>Editar contenido</span></button><button type="button" disabled={publishing} onClick={() => onClose('reading')} className={`${workspaceButtonClass('quiet')} review-reading-return`} title="Lectura y notas"><Eye className="size-4" aria-hidden="true" /><span>Lectura y notas</span></button></div>
+        </WorkspaceSecondaryActions>{!fromQueue && <><button type="button" disabled={publishing} onClick={() => onClose('edit')} className={`${workspaceButtonClass()} review-edit-return`} title="Editar contenido"><Pencil className="size-4" aria-hidden="true" /><span>Editar contenido</span></button><button type="button" disabled={publishing} onClick={() => onClose('reading')} className={`${workspaceButtonClass('quiet')} review-reading-return`} title="Lectura y notas"><Eye className="size-4" aria-hidden="true" /><span>Lectura y notas</span></button></>}</div>
       </header>
       {error && <div role="alert" className="shrink-0 border-b border-[#d5baba] bg-[#f8eaea] px-4 py-3 text-sm text-[#8B0000] sm:px-6">{error}</div>}
       {sourceChanged && baseline && <div className="shrink-0 border-b border-[#dcc3c3] bg-white px-4 py-3 text-sm sm:px-6">
-        {baseline.draft ? <><p className="mb-2 text-[#765e5e]">Cargarlo reemplaza el texto abierto por la edición actual del servidor. Puedes recuperar el texto anterior con Deshacer.</p><button type="button" disabled={publishing} className={workspaceButtonClass()} onClick={() => { onReloadDraft(baseline.draft!); firstRevision.current = baseline.revision; setSourceChanged(false); setNeedsRefresh(false); setError('') }}>Cargar borrador actual</button></> : <p>El documento se eliminó durante la revisión. Vuelve al panel para comprobar la sección antes de continuar.</p>}
+        {baseline.draft ? <><p className="mb-2 text-[#765e5e]">{fromQueue ? 'Carga la última versión para continuar la comparación.' : 'Cargarlo reemplaza el texto abierto por la edición actual del servidor. Puedes recuperar el texto anterior con Deshacer.'}</p><button type="button" disabled={publishing} className={workspaceButtonClass()} onClick={() => { onReloadDraft(baseline.draft!, baseline); firstRevision.current = baseline.revision; setSourceChanged(false); setNeedsRefresh(false); setError('') }}>Cargar borrador actual</button></> : <p>El documento se eliminó durante la revisión. Vuelve al panel para comprobar la sección antes de continuar.</p>}
       </div>}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {loading ? <div role="status" className="flex min-h-48 flex-1 items-center justify-center gap-3 p-6 text-sm"><Loader2 className="size-5 animate-spin" aria-hidden="true" />Cargando la versión que ven los estudiantes…</div> : !baseline ? <p className="p-6 text-sm">No se puede aprobar hasta comprobar la publicación. Usa «Actualizar comparación» para reintentar.</p> : <>

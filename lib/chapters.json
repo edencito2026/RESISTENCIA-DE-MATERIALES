@@ -275,8 +275,23 @@
     "sections": [
       {
         "id": "11.1",
-        "title": "Subtema inicial",
+        "title": "¿Qué son y cómo se resuelven?",
         "slug": "11-vigas-hiperestaticas/subtema-inicial"
+      },
+      {
+        "id": "11.2",
+        "title": "Método de integración",
+        "slug": "11-vigas-hiperestaticas/11-2-subtema-2"
+      },
+      {
+        "id": "11.3",
+        "title": "Método del momento de área",
+        "slug": "11-vigas-hiperestaticas/11-3metodo-del-momento-de-area"
+      },
+      {
+        "id": "11.4",
+        "title": "Método de superposición",
+        "slug": "11-vigas-hiperestaticas/metodo-de-superposicion"
       }
     ]
   },

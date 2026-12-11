@@ -7,7 +7,7 @@ import { getLiveChapters } from '@/lib/course-service';
 const liveChapters = await getLiveChapters();
 ---
 
-<Layout courseNavigation={{ activeSlug: null, customChapters: liveChapters, variant: 'archive' }} title="Exámenes pasados | Resistencia de Materiales — UNI" description="Practica con evaluaciones de Resistencia de Materiales: prácticas calificadas, parciales, finales y sustitutorios organizados por periodo académico.">
+<Layout courseNavigation={{ activeSlug: null, customChapters: liveChapters }} title="Exámenes pasados | Resistencia de Materiales — UNI" description="Practica con evaluaciones de Resistencia de Materiales: prácticas calificadas, parciales, finales y sustitutorios organizados por periodo académico.">
   <TextbookLayout activeSlug={null} variant="archive" customChapters={liveChapters} client:load>
     <div>
       <div class="border-b border-[#e3caca] pb-7 dark:border-[#382022]">

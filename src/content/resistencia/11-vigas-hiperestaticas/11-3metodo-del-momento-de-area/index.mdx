@@ -1,0 +1,252 @@
+En esta sección se explorará el metodo del momento de área
+
+<Definition title="Definición">
+El método de momento de área (basado en los teoremas de Christian Otto Mohr) es una herramienta geométrica utilizada para determinar pendientes y deflexiones en elementos sometidos a flexión. Cuando se aplica a vigas hiperestáticas —aquellas que poseen más reacciones desconocidas que ecuaciones de equilibrio estático ($\sum F_x = 0$, $\sum F_y = 0$, $\sum M = 0$)—, este método permite formular las ecuaciones de compatibilidad geométrica adicionales necesarias para resolver el sistema.
+</Definition>
+
+# Método del momento de área
+## Teoremas fundamentales de Mohr:
+
+El método relaciona la geometría de la curva elástica (la viga deformada) con el diagrama de momento flector reducido, definido como el momento flector dividido entre la rigidez a la flexión ($\frac{M}{EI}$).
+
+1. Primer Teorema (Cambio de pendiente): El ángulo $\theta_{B/A}$ (en radianes) entre las tangentes trazadas a la curva elástica en dos puntos $A$ y $B$ es igual al área del diagrama $\frac{M}{EI}$ comprendida entre dichos puntos:
+$$\theta_{B/A} = \int_{A}^{B} \frac{M}{EI} \, dx$$
+
+2. Segundo Teorema (Desviación tangencial): La distancia vertical $t_{B/A}$ desde un punto $B$ sobre la curva elástica hasta la línea tangente trazada desde otro punto $A$, es igual al momento estático del área del diagrama $\frac{M}{EI}$ entre $A$ y $B$, calculado respecto al eje vertical que pasa por $B$:
+$$t_{B/A} = \int_{A}^{B} x \frac{M}{EI} \, dx = A_{A \to B} \cdot \bar{x}_B$$
+Donde $A_{A \to B}$ es el área bajo el diagrama $\frac{M}{EI}$ entre $A$ y $B$, y $\bar{x}_B$ es la distancia horizontal desde el punto $B$ hasta el centroide de dicha área.
+
+
+
+# Estrategia para vigas hiperestáticas: Diagramas por partes 
+En una viga hiperestática, el diagrama de momento flector depende de reacciones cuyo valor aún no se conoce. Para aplicar el método de manera eficiente, se utiliza el principio de superposición mediante diagramas por partes:
+
+- Se seleccionan las reacciones redundantes (las que exceden las 3 ecuaciones de la estática) y se liberan temporalmente para transformar la viga en una estructura isostática equivalente (por ejemplo, una viga en voladizo o simplemente apoyada).
+- Se dibuja el diagrama $\frac{M}{EI}$ de forma independiente para cada carga externa y para cada reacción redundante. Esto descompone curvas complejas en figuras geométricas simples cuyas áreas y centroides son conocidos:
+
+### Diagramas de momento construidos por el método de superposición
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794867654/qdlviweco9ocb75khfto.png" alt="Descripción de la imagen" caption="" />
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794868294/kc3vgrfugchswqfifeex.png" alt="Descripción de la imagen" caption="" />
+
+## Procedimiento paso a paso
+
+1. Determinar el grado de hiperestaticidad: Contar el número de reacciones incógnitas y restar el número de ecuaciones de equilibrio disponibles (usualmente 3 en el plano).
+2. Elegir las redundantes y construir la viga base: Retirar los apoyos o restricciones sobrantes y reemplazarlos por fuerzas o momentos incógnitos.
+3. Trazar los diagramas $\frac{M}{EI}$ por partes: Dibujar el diagrama de cada carga y cada redundante tomando como referencia un mismo punto (idealmente un empotramiento, donde la pendiente es conocida).
+4. Plantear las condiciones de compatibilidad: Usar las condiciones de frontera reales de la viga original para igualar pendientes o desviaciones tangenciales a cero:
+
+   - En un empotramiento, la pendiente es cero ($\theta = 0$), por lo que su tangente es completamente horizontal.
+   - En un apoyo rígido sin asentamiento, la deflexión vertical es cero ($\Delta = 0$).
+   - En una viga doblemente empotrada, el cambio de pendiente entre ambos extremos es nulo ($\theta_{B/A} = 0$) y la desviación tangencial de un extremo respecto al otro también es nula ($t_{B/A} = 0$).
+5. Resolver el sistema: Despejar las reacciones redundantes de las ecuaciones de compatibilidad y calcular las reacciones restantes mediante estática convencional.
+
+# EJEMPLOS
+
+
+<Problem title="Ejemplo N1" image="" imageAlt="" imageWidth="38%" imagePosition="">
+
+La viga se somete a la fuerza concentrada que se muestra en la figura 3-a. Determine las reacciones en los soportes. El es constante.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_450,h_260,dpr_2.0,b_transparent,f_png/v1795017213/legn3kj3mc1ktvtc5izs.png" alt="Descripción de la imagen" caption="3-a" />
+
+<Solution>
+**1. Determinar el grado de hiperestaticidad**
+
+  - Número de reacciones incógnitas: 4 en total —tres en el empotramiento $A$ ($R_{Ax}$, $R_{Ay}$ y el momento $M_A$) y una reacción vertical en el rodillo $B$ ($R_B$).
+  - Número de ecuaciones de equilibrio en el plano: 3 ($\sum F_x = 0$, $\sum F_y = 0$, $\sum M = 0$).
+  - Grado de hiperestaticidad: $4 - 3 = 1$ (viga hiperestática de grado 1).
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_650,h_260,dpr_3.0,b_transparent,f_png/v1794928341/jnfewc2026imfbhiq8tu.png" alt="Descripción de la imagen" caption="Paso 1" />
+
+**2. Elegir las redundantes y construir la viga base**
+
+  Se selecciona la reacción vertical del rodillo $R_B$ (supuesta hacia arriba) como fuerza redundante. Al retirar temporalmente el apoyo en $B$, se obtiene una viga base isostática en voladizo de longitud $2L$ empotrada en $A$, sometida simultáneamente a la carga externa $P$ en el extremo libre y a la fuerza incógnita $R_B$ en el punto medio. 
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_650,h_260,dpr_3.0,b_transparent,f_png/v1794928652/z7d1oochw9bf8trhq26t.png" alt="Descripción de la imagen" caption="Paso 2" />
+
+**3. Trazar los diagramas $\frac{M}{EI}$ por partes**
+
+  Tomando momentos desde el extremo libre hacia el empotramiento $A$, el diagrama $\frac{M}{EI}$ entre $A$ y $B$ (tramo de longitud $L$) se descompone en dos partes independientes:
+
+  Parte 1: Debido a la reacción redundante $R_B$ (hacia arriba en $B$)
+
+  - Entre $B$ y el extremo libre no genera momento.
+  - Entre $A$ y $B$ produce un momento flector positivo que varía linealmente desde $0$ en $B$ hasta $+\frac{R_B L}{EI}$ en $A$, formando un triángulo de base $L$:
+  $$A_1 = \frac{1}{2}(L)\left(\frac{R_B L}{EI}\right) = \frac{R_B L^2}{2EI}$$
+  - Distancia horizontal desde el punto $B$ (vértice del triángulo) hasta su centroide:
+    $$\bar{x}_1 = \frac{2}{3}L$$
+  Parte 2: Debido a la carga externa $P$ (hacia abajo en el extremo libre, a $2L$ de $A$)
+
+  - En el punto $B$ (a distancia $L$ de la carga $P$) el momento reducido es $-\frac{PL}{EI}$, y en el empotramiento $A$ (a distancia $2L$ de la carga $P$) alcanza $-\frac{2PL}{EI}$.
+  - En el tramo $AB$ (de longitud $L$), este trapecio negativo se divide en dos figuras geométricas simples:
+
+      1. Un rectángulo de base $L$ y altura $-\frac{PL}{EI}$:
+
+      $$A_{2a} = (L)\left(-\frac{PL}{EI}\right) = -\frac{PL^2}{EI}, \qquad \bar{x}_{2a} = \frac{L}{2}$$
+      2. Un triángulo de base $L$ y altura $-\frac{PL}{EI}$ (con vértice en $B$ y altura máxima en $A$):
+
+      $$A_{2b} = \frac{1}{2}(L)\left(-\frac{PL}{EI}\right) = -\frac{2PL^2}{EI}, \qquad \bar{x}_{2b} = \frac{2}{3}L$$
+    
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_650,h_260,dpr_3.0,b_transparent,f_png/v1794928795/bl2qkbyqdo8bpsdsrcyy.png" alt="Descripción de la imagen" caption="Paso 3" />
+
+**4. Plantear las condiciones de compatibilidad**
+
+  Como el soporte $A$ es un empotramiento perfecto, la tangente a la curva elástica en $A$ es completamente horizontal. Dado que el rodillo en $B$ impide el desplazamiento vertical ($\Delta_B = 0$), la desviación tangencial de $B$ respecto a la tangente en $A$ debe ser igual a cero ($t_{B/A} = 0$):
+
+  $$t_{B/A} = A_1 \bar{x}_1 + A_{2a} \bar{x}_{2a} + A_{2b} \bar{x}_{2b} = 0$$
+    
+  Sustituyendo cada término:
+
+  $$\left(\frac{R_B L^2}{2EI}\right)\left(\frac{2}{3}L\right) + \left(-\frac{PL^2}{EI}\right)\left(\frac{L}{2}\right) + \left(-\frac{2PL^2}{EI}\right)\left(\frac{2}{3}L\right) = 0$$
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_650,h_260,dpr_3.0,b_transparent,f_png/v1794929924/zs7lpo6ekodkzyoolm4i.png" alt="Descripción de la imagen" caption="Paso 4" />
+
+**5. Resolver el sistema**
+
+  a. Despeje de la reacción redundante $R_B$:
+  $$\frac{R_B L^3}{3EI} - \frac{PL^3}{2EI} - \frac{4PL^3}{3EI} = 0$$
+  $$\frac{R_B L^3}{3EI} = \frac{11PL^3}{6EI} \implies R_B = \frac{33}{6}P = \frac{11}{2}P \quad (\text{hacia arriba } \uparrow)$$
+
+  b. Cálculo de las reacciones en el empotramiento $A$ por estática:
+  
+  - Equilibrio horizontal ($\sum F_x = 0$): Al no existir cargas horizontales aplicadas:
+  $$R_{Ax} = 0$$
+  - Equilibrio vertical ($\sum F_y = 0$, positivo hacia arriba):
+  $$R_{Ay} + R_B - P = 0 \implies R_{Ay} + \frac{11}{2}P - P = 0 \implies R_{Ay} = -\frac{9}{2}P$$
+  El signo negativo indica que la reacción vertical en $A$ actúa hacia abajo ($R_{Ay} = \frac{9}{2}P \downarrow$), sujetando la viga ante el efecto de palanca sobre el apoyo $B$.
+  - Equilibrio de momentos respecto a $A$ ($\sum M_A = 0$, positivo en sentido antihorario):
+  $$M_A + R_B(L) - P(2L) = 0$$
+  $$M_A + \left(\frac{11}{2}P\right)L - 2PL = 0 \implies M_A = -\frac{7}{2}PL$$
+  El signo negativo indica que el momento de reacción en $A$ actúa en sentido horario ($M_A = \frac{7}{2}PL \circlearrowright$).
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_1000,h_260,dpr_2.0,b_transparent,f_png/v1794936317/kieo4fxruygctszc0xhs.png" alt="Descripción de la imagen" caption="Paso 5" />
+
+**RESULTADOS FINALES**
+
+  - $R_{Ax} = 0$
+  - $R_{Ay} = \frac{3}{2}P$ (hacia abajo $\downarrow$)
+  - $M_A = \frac{1}{2}PL$ (sentido horario $\circlearrowright$)
+  - $R_B = \frac{5}{2}P$ (hacia arriba $\uparrow$) 
+</Solution>
+</Problem>
+
+
+<Problem title="EJEMPLO N2" image="" imageAlt="" imageWidth="38%" imagePosition="right">
+
+La viga se somete a un momento de par en su extremo C como se mues¬ tra en la figura 3-b. Determine la reacción en B, El es constante
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_550,h_260,dpr_2.0,b_transparent,f_png/v1795017322/t1cle012k8ycrinoevjx.png" alt="Descripción de la imagen" caption="3-b" />
+
+<Solution>
+**1. Determinar el grado de hiperestaticidad:**
+
+  - Reacciones incógnitas ($r$): La viga cuenta con un apoyo articulado fijo en $A$ ($A_x, A_y$), un rodillo superior en $B$ ($B_y$) y un rodillo inferior en $C$ ($C_y$), sumando un total de $r = 4$ incógnitas.
+  - Ecuaciones de equilibrio ($e$): En el plano se dispone de $e = 3$ ecuaciones de estática ($\sum F_x = 0$, $\sum F_y = 0$, $\sum M = 0$).
+  - Grado de hiperestaticidad ($GH$):
+  $$GH = r - e = 4 - 3 = 1$$
+
+  La viga es hiperestática de primer grado, por lo que requiere 1 ecuación de compatibilidad adicional.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_650,h_260,,dpr_3.0,b_transparent,f_png/v1794956854/d6wb7hjjcroroesuv9ga.png" alt="Descripción de la imagen" caption="Paso 1" />
+
+**2. Elegir las redundantes y construir la viga base:**
+
+  Se selecciona la reacción vertical del apoyo intermedio $B$ ($B_y$) como fuerza redundante. Al retirar el rodillo en $B$, se reemplaza por una carga puntual incógnita $B_y$ dirigida hacia abajo (oponiéndose al levantamiento central provocado por el momento horario $M_0$ en $C$).
+
+  La viga base isostática resultante es una viga simplemente apoyada en $A$ y $C$ de longitud total $2L$, sometida simultáneamente a:
+
+  1. El momento externo horario $M_0$ en el extremo $C$.
+  2. La fuerza redundante $B_y$ (hacia abajo) en el punto medio $B$.
+
+  Por equilibrio global de la viga base ($\sum M_A = 0$):
+  $$C_y(2L) - B_y(L) - M_0 = 0 \implies C_y = \frac{M_0}{2L} + \frac{B_y}{2} \quad (\uparrow)$$
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_700,h_260,dpr_3.0,b_transparent,f_png/v1794957100/dxivph3fohxnzhd19p1u.png" alt="Descripción de la imagen" caption="Paso 2" />
+
+**3. Trazar los diagramas $\frac{M}{EI}$ por partes**
+
+  Tomando el apoyo $A$ como punto de referencia (analizando las cargas de derecha a izquierda, como si la viga estuviera empotrada en $A$), el diagrama $\frac{M}{EI}$ se descompone en tres figuras elementales:
+
+  a. Por la reacción $C_y$ ($\uparrow$ en $C$): Triángulo positivo desde $0$ en $C$ hasta $+\frac{C_y(2L)}{EI} = +\frac{M_0 + B_y L}{EI}$ en $A$ (longitud $2L$).
+
+  b. Por el momento externo $M_0$ (horario en $C$): Rectángulo negativo constante de altura $-\frac{M_0}{EI}$ desde $C$ hasta $A$ (longitud $2L$).
+  
+  c. Por la redundante $B_y$ ($\downarrow$ en $B$): Triángulo negativo desde $0$ en $B$ hasta $-\frac{B_y L}{EI}$ en $A$ (longitud $L$).
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_750,h_260,dpr_2.0,b_transparent,f_png/v1794957826/juutlbryyg8rl2extqke.png" alt="Descripción de la imagen" caption="Paso 3" />
+
+**4. Plantear las condiciones de compatibilidad** 
+
+En la viga real, los tres apoyos son rígidos sin asentamiento, por lo que sus deflexiones verticales son nulas ($\Delta_A = 0$, $\Delta_B = 0$, $\Delta_C = 0$). Trazando la tangente a la curva elástica en $A$, las desviaciones tangenciales verticales $t_{B/A}$ y $t_{C/A}$ se relacionan por semejanza de triángulos (para pequeñas deflexiones):
+
+$$\frac{t_{B/A}}{L} = \frac{t_{C/A}}{2L} \implies t_{C/A} = 2\,t_{B/A}$$
+
+Aplicando el Segundo Teorema de Área-Momento ($t_{P/A} = \int_A^P x_P \frac{M}{EI}\,dx$):
+
+  - Desviación tangencial $t_{C/A}$ (momento de área entre $A$ y $C$ respecto a $C$):
+
+    1. Triángulo por $C_y$: $A_1 \bar{x}_{1,C} = \left[\frac{1}{2}(2L)\left(\frac{M_0 + B_y L}{EI}\right)\right]\left(\frac{4L}{3}\right) = \frac{4M_0 L^2}{3EI} + \frac{4B_y L^3}{3EI}$
+    2. Rectángulo por $M_0$: $A_2 \bar{x}_{2,C} = \left[(2L)\left(-\frac{M_0}{EI}\right)\right](L) = -\frac{2M_0 L^2}{EI}$
+    3. Triángulo por $B_y$: $A_3 \bar{x}_{3,C} = \left[\frac{1}{2}(L)\left(-\frac{B_y L}{EI}\right)\right]\left(L + \frac{2L}{3}\right) = -\frac{5B_y L^3}{6EI}$
+    $$t_{C/A} = \left(\frac{4}{3} - 2\right)\frac{M_0 L^2}{EI} + \left(\frac{4}{3} - \frac{5}{6}\right)\frac{B_y L^3}{EI} = -\frac{2M_0 L^2}{3EI} + \frac{B_y L^3}{2EI}$$
+
+  - Desviación tangencial $t_{B/A}$ (momento de área entre $A$ y $B$ respecto a $B$):
+    1. Trapecio por $C_y$ (dividido en rectángulo de altura $\frac{M_0 + B_y L}{2EI}$ y triángulo de altura $\frac{M_0 + B_y L}{2EI}$):
+    $$\left[\left(\frac{M_0 + B_y L}{2EI}\right)L\right]\left(\frac{L}{2}\right) + \left[\frac{1}{2}(L)\left(\frac{M_0 + B_y L}{2EI}\right)\right]\left(\frac{2L}{3}\right) = \frac{5(M_0 + B_y L)L^2}{12EI}$$
+    2. Rectángulo por $M_0$ (tramo $AB$): $\left[\left(-\frac{M_0}{EI}\right)L\right]\left(\frac{L}{2}\right) = -\frac{M_0 L^2}{2EI}$
+    3. Triángulo por $B_y$ (tramo $AB$): $\left[\frac{1}{2}(L)\left(-\frac{B_y L}{EI}\right)\right]\left(\frac{2L}{3}\right) = -\frac{B_y L^3}{3EI}$
+    $$t_{B/A} = \left(\frac{5}{12} - \frac{1}{2}\right)\frac{M_0 L^2}{EI} + \left(\frac{5}{12} - \frac{1}{3}\right)\frac{B_y L^3}{EI} = -\frac{M_0 L^2}{12EI} + \frac{B_y L^3}{12EI}$$
+    Sustituyendo ambas expresiones en la condición de compatibilidad $t_{C/A} = 2\,t_{B/A}$:
+    $$-\frac{2M_0 L^2}{3EI} + \frac{B_y L^3}{2EI} = 2\left(-\frac{M_0 L^2}{12EI} + \frac{B_y L^3}{12EI}\right)$$
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/c_lpad,w_650,h_260,dpr_3.0,b_transparent,f_png/v1794957983/crwakfaw12dj9uzvgcj6.png" alt="Descripción de la imagen" caption="Paso 4" />
+
+**5. Resolver el sistema**
+
+Simplificando $\frac{L^2}{EI}$ en ambos lados de la ecuación de compatibilidad:
+$$-\frac{2}{3}M_0 + \frac{1}{2}B_y L = -\frac{1}{6}M_0 + \frac{1}{6}B_y L$$
+
+Agrupando términos semejantes:
+$$\left(\frac{1}{2} - \frac{1}{6}\right)B_y L = \left(\frac{2}{3} - \frac{1}{6}\right)M_0$$
+$$\frac{1}{3}B_y L = \frac{1}{2}M_0 \implies \mathbf{B_y = \frac{3M_0}{2L}} \quad (\downarrow)$$
+
+El signo positivo confirma que el rodillo superior en $B$ ejerce una fuerza hacia abajo de magnitud $\frac{3M_0}{2L}$.
+
+Cálculo de las reacciones restantes por estática:
+
+- $\sum F_x = 0 \implies \mathbf{A_x = 0}$
+- $\sum M_A = 0 \implies C_y(2L) - \left(\frac{3M_0}{2L}\right)L - M_0 = 0 \implies \mathbf{C_y = \frac{5M_0}{4L}} \quad (\uparrow)$
+- $\sum F_y = 0 \implies A_y - \frac{3M_0}{2L} + \frac{5M_0}{4L} = 0 \implies \mathbf{A_y = \frac{M_0}{4L}} \quad (\uparrow)$
+
+</Solution>
+</Problem>
+
+
+# EJERCICIOS PROPUESTOS
+
+
+<Problem title="EJERCICIO 1" image="" imageAlt="" imageWidth="38%" imagePosition="right">
+
+La viga prismática $AB$ de longitud $L$ y rigidez a flexión $EI$ constante está empotrada en el extremo izquierdo $A$ y apoyada sobre un rodillo en el extremo derecho $B$. Si soporta una carga uniformemente distribuida $w_0$ en toda su longitud, determine la reacción vertical en el apoyo $B$ ($B_y$) y las reacciones en el empotramiento $A$ ($A_y$ y $M_A$).
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794958843/v07imvx3kmcxl2nkycds.png" alt="Descripción de la imagen" caption="" />
+
+</Problem>
+
+<Problem title="EJERCICIO 2" image="" imageAlt="" imageWidth="38%" imagePosition="right">
+
+La viga continua $ABC$ de rigidez $EI$ constante tiene un apoyo articulado fijo en $A$ y rodillos en $B$ y $C$, formando dos tramos de longitud $L$ cada uno. Si se aplica una carga puntual vertical $P$ en el punto medio del tramo $AB$, determine la reacción en el apoyo intermedio $B$ ($B_y$) y las reacciones en los extremos ($A_y$ y $C_y$).
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794958895/xdosvleuite2wvxhvged.png" alt="Descripción de la imagen" caption="" />
+
+</Problem>
+
+<Problem title="EJERCICIO 3" image="" imageAlt="" imageWidth="38%" imagePosition="right">
+
+La viga $AB$ de longitud $L$ y rigidez $EI$ constante está perfectamente empotrada en ambos extremos $A$ y $B$. Si soporta una carga puntual vertical $P$ aplicada a una distancia $L/3$ del apoyo $A$ y $2L/3$ del apoyo $B$, determine los momentos de empotramiento ($M_A$ y $M_B$) y las reacciones verticales ($A_y$ y $B_y$).
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794959013/fycg87bd9l28lxkcv392.png" alt="Descripción de la imagen" caption="" />
+
+</Problem>
